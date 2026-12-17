@@ -98,7 +98,7 @@ When you add Jarvis, Claude Code warns that it "may run code without asking". Th
 - **Steps in when it helps (auto mode).** You don't have to say its name. When a message is real project work (a fix, a feature, testing, a review, a deploy, a client email, an estimate or a document), Jarvis quietly handles it with its full loop. Quick questions, short replies and chat get plain Claude Code. Prefer to call it yourself? `jarvis mode named` (or `/jarvis:mode named`) makes it step in only when you start with "jarvis".
 - **Slash commands.** Type `/jarvis` to see everything it can do, no phrases to remember.
 - **"Did you test it?"** If Claude changed code but ran no test, build or lint, it's sent back once to check before saying it's done, or to tell you plainly what's unverified.
-- **Safety net.** Before a force-push, hard reset, branch delete, `rm -rf` outside the project, destructive SQL, or a commit that contains a password, API key or `.env` file, you get a prompt explaining the risk. You decide.
+- **Safety net.** Before a force-push, hard reset, branch delete, `rm -rf` outside the project, destructive SQL, or a commit that contains a password, API key or `.env` file, you get a prompt explaining the risk. You decide. It's an extra warning layer that reads the command text, so indirect forms (`eval`, encoded or generated commands) can get past it. **Claude Code's own permission settings remain your real protection.**
 - **Gap filling.** Jarvis looks at your request the way a BA, QA, security reviewer, designer, DevOps engineer and the client would. It handles what you didn't mention, like the missing test or the client's real question, and tells you in one line.
 - **8 specialists:** coder, QA, BA, UI/UX, DevOps, reviewer, BDE (proposals and estimates), analyst. Each gets a tight brief and a budget, and stops and reports instead of looping.
 - **Project setup, on your yes.** The first time you talk to Jarvis in a project, it does what you asked, then offers to scan the project, pick the team and write a short brief in `.claude/jarvis-project.md`. Nothing is written until you agree (or say `jarvis init`). It offers to refresh the brief when your dependency or build files change.
@@ -178,11 +178,18 @@ Specialists use the `sonnet` model by default, and `opus` for the reviewer. Chan
 - Python 3 (for the hooks; without it they stay off)
 - macOS or Linux. Native Windows: the hooks need Git Bash (which Claude Code uses on Windows) and a real Python install; the Microsoft Store "python" shortcut is skipped. WSL works too.
 
+## Tests (maintainers)
+Every hook has integration tests that feed it the same JSON Claude Code sends and check what comes back, in a throwaway home folder:
+```bash
+python3 -m unittest discover -s tests -v
+```
+They run on every push (macOS and Linux) through GitHub Actions. Add a test with every hook change.
+
 ## Releasing a new version (maintainers)
 Users only get a release when the version number changes, because Claude Code compares the `version` in `plugin.json` with the copy it has cached. Pushing commits without a new version changes nothing for them.
 1. Raise `version` in `.claude-plugin/plugin.json`: patch for fixes (1.1.0 → 1.1.1), minor for new features (1.1.0 → 1.2.0).
 2. Add a line to `CHANGELOG.md` saying what changed and why.
-3. Check the plugin: `claude plugin validate .`, then try it with `claude --plugin-dir .`.
+3. Run the tests (`python3 -m unittest discover -s tests`), check the plugin with `claude plugin validate .`, then try it with `claude --plugin-dir .`.
 4. Commit, push, and tag the release (`git tag v1.2.0 && git push --tags`).
 5. Announce it (GitHub Releases or wherever your users are), with a reminder to press **Update** or turn on auto-update. Claude Code doesn't tell users that a new version exists.
 

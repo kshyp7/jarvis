@@ -23,6 +23,7 @@ Project-specific agents (created by `jarvis init` only when warranted), e.g. `io
 3. Add a **second** seat only if it independently adds value *in parallel* (e.g. coder fixes while qa writes the regression test) or is a gate (reviewer after coder on risky changes).
 4. Sequential chains (BA → coder → QA) only for L tasks or when the user asks for full delivery.
 5. Each brief uses `templates/agent-brief.md` (in this skill's folder), and includes a **budget** (max tool calls / when to stop and report).
+6. `jarvis-reviewer` is read-only and can't run commands: put the diff (or the base ref and changed files) in its brief, and run any confirming commands it asks for yourself.
 
 ## Typical compositions
 - "jarvis login page is not working" → Jarvis reproduces (S). If root cause is non-trivial → `jarvis-coder`; then `jarvis-qa` regression on auth flows only if the fix touched shared code.

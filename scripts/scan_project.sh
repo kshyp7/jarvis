@@ -7,8 +7,15 @@ ROOT="${1:-.}"
 cd "$ROOT" 2>/dev/null || { echo "Cannot open $ROOT"; exit 1; }
 
 PRUNE='-name node_modules -o -name .git -o -name vendor -o -name dist -o -name build -o -name .next -o -name Pods -o -name .venv -o -name venv -o -name __pycache__ -o -name target -o -name .gradle -o -name DerivedData'
-has() { [ -n "$(find . \( $PRUNE \) -prune -o -name "$1" -print -quit 2>/dev/null)" ]; }
-list() { find . \( $PRUNE \) -prune -o -name "$1" -print 2>/dev/null | head -n "${2:-5}"; }
+# show <prefix> <max> <find tests...>: print up to <max> matches, one per line, paths kept
+# whole even with spaces (null-delimited, works with BSD and GNU find).
+show() {
+  local prefix="$1" max="$2" n=0 p; shift 2
+  while IFS= read -r -d '' p; do
+    printf '%s%s\n' "$prefix" "$p"
+    n=$((n + 1)); [ "$n" -ge "$max" ] && break
+  done < <(find . \( $PRUNE \) -prune -o "$@" -print0 2>/dev/null)
+}
 
 echo "# Jarvis scan: $(pwd)"
 echo
@@ -21,7 +28,7 @@ echo "## Manifests & frameworks"
 for f in package.json pnpm-workspace.yaml yarn.lock pnpm-lock.yaml requirements.txt pyproject.toml Pipfile poetry.lock \
          go.mod Cargo.toml pom.xml build.gradle build.gradle.kts composer.json Gemfile mix.exs pubspec.yaml \
          Package.swift Podfile '*.xcodeproj' '*.csproj' '*.sln' CMakeLists.txt Makefile deno.json; do
-  for p in $(list "$f" 3); do echo "- $p"; done
+  show "- " 3 -name "$f"
 done
 if [ -f package.json ] && command -v jq >/dev/null; then
   echo
@@ -39,10 +46,10 @@ done
 echo
 echo "## Tests"
 for d in test tests __tests__ spec e2e cypress playwright Tests UITests; do
-  for p in $(find . \( $PRUNE \) -prune -o -type d -name "$d" -print 2>/dev/null | head -3); do echo "- dir: $p"; done
+  show "- dir: " 3 -type d -name "$d"
 done
-for f in jest.config.* vitest.config.* pytest.ini conftest.py playwright.config.* cypress.config.* phpunit.xml .rspec karma.conf.js; do
-  for p in $(list "$f" 2); do echo "- config: $p"; done
+for f in 'jest.config.*' 'vitest.config.*' pytest.ini conftest.py 'playwright.config.*' 'cypress.config.*' phpunit.xml .rspec karma.conf.js; do
+  show "- config: " 2 -name "$f"
 done
 
 echo
@@ -51,7 +58,7 @@ echo "## CI / infra"
 for f in .gitlab-ci.yml bitbucket-pipelines.yml Jenkinsfile .circleci azure-pipelines.yml fastlane Fastfile \
          Dockerfile docker-compose.yml docker-compose.yaml compose.yaml '*.tf' serverless.yml vercel.json netlify.toml \
          app.yaml Procfile k8s helm Chart.yaml .env.example; do
-  for p in $(list "$f" 2); do echo "- $p"; done
+  show "- " 2 -name "$f"
 done
 
 echo

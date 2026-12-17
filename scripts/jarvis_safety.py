@@ -13,6 +13,11 @@ Asks before:
   - a `git commit` whose changes add something that looks like a secret (API key, token,
     private key) or a secrets file (.env, *.pem, id_rsa, credentials.json …)
 
+Limits, on purpose: it reads the command TEXT. Indirect forms (eval, `bash -c "$(...)"`,
+encoded or generated commands, scripts that do the deleting) get past it. It is an extra
+warning layer, not a security boundary: Claude Code's permission settings are the real
+protection. tests/test_hooks.py lists the known gaps.
+
 JARVIS_SAFETY=0 turns it off. Any error -> silent (the command runs as normal).
 """
 import json
