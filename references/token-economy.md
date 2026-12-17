@@ -36,12 +36,11 @@ Exceeding needs an explicit user OK. An agent that hits its budget must stop and
 - Read only what's needed; skip optional verification but **say** what wasn't verified.
 
 ## jarvis-guard hook (runtime watchdog)
-`scripts/jarvis_guard.py` runs as Claude Code `PreToolUse` + `PostToolUse` hooks. Per session it tracks:
-- **Identical tool calls** (same tool + same input). 3rd repeat → warning injected to the model. 5th → call blocked with an explanation.
-- **Total tool calls**. Soft warning at 150, again every 50 after. (Configurable via env `JARVIS_GUARD_SOFT`, `JARVIS_GUARD_REPEAT_WARN`, `JARVIS_GUARD_REPEAT_BLOCK`.)
-- **Real tokens.** Every 5 calls it reads the session transcript Claude Code writes and sums full-price tokens (input + cache writes + output). Each time the session passes another 500k (`JARVIS_TOKEN_STEP`), Jarvis is told to report the number to the user in one line.
+`scripts/jarvis_guard.py` runs as Claude Code `PreToolUse`, `PostToolUse` and `PostToolUseFailure` hooks. Per session it tracks:
+- **Identical failing calls** (same tool + same input that failed). 2nd identical failure → warning to the model. 4th → the next identical try is blocked with an explanation. A successful file edit clears the count (retrying after a change is a new attempt). Calls that succeed are never counted, so re-running tests, `git status` or screenshots is always fine. (Configurable via env `JARVIS_GUARD_REPEAT_WARN`, `JARVIS_GUARD_REPEAT_BLOCK`.)
+- **Real tokens.** Every 5 successful calls it reads the session transcript Claude Code writes and sums full-price tokens (input + cache writes + output). Each time the session passes another 500k (`JARVIS_TOKEN_STEP`), Jarvis is told to report the number to the user in one line.
 - State lives in `~/.claude/jarvis/guard/<session>.json`; old files are pruned after 3 days.
-When the guard fires: stop, summarise, change strategy or ask. Never try to work around it.
+When the guard fires: find the cause or change strategy; ask if stuck. Never try to work around it.
 
 ## Token report (`jarvis budget`)
 `python3 scripts/jarvis_tokens.py report` shows, for the latest session in the current folder: full-price tokens vs cheap cache reads, split by agent and model, tool calls by type, and which tool outputs filled the context most. Optional cost estimate with `JARVIS_PRICE="in,out,cache_write,cache_read"` (USD per million tokens; check current prices, Jarvis doesn't guess them). Explain the result to the user in plain words and name one concrete change that would save the most next time.

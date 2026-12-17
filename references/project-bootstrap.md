@@ -1,11 +1,13 @@
 # `jarvis init` — project bootstrap
 
-Runs **automatically**: the `jarvis_session.py` hook notices at session start when a project has no `.claude/jarvis-project.md` (or its brief is outdated) and tells Jarvis to set it up on the first request. The user never has to type anything. "jarvis init" / "jarvis scan this project" also run it on demand.
+Runs **only with the user's yes.** When the user talks to Jarvis in a project with no `.claude/jarvis-project.md` (or an outdated one), the `jarvis_prompt.py` hook tells Jarvis so. Jarvis does the user's request first, then offers setup in one line ("Want me to set this project up for Jarvis? It adds `.claude/jarvis-project.md` and a short note in `CLAUDE.md`."). "jarvis init" / "jarvis scan this project" is that yes, given up front.
 
-**Automatic mode is quick and quiet:** don't stop the user's work with questions — use sensible defaults, write assumptions into the brief under "Assumptions to confirm", and ask at most one question only if a wrong guess would break their request. Then do what they asked. Total budget: ~10 tool calls.
+**Never write project files for setup without a yes.** That includes `.claude/jarvis-project.md`, `CLAUDE.md` and project agents/skills. If the user says no, drop it for this session.
+
+**Offer-accepted mode is quick and quiet:** use sensible defaults, write assumptions into the brief under "Assumptions to confirm", and ask at most one question. Total budget: ~10 tool calls.
 
 ## Step 1 — Scan cheaply (≈ 1–3 tool calls)
-Run the scanner first (the session-start note gives its exact path); it summarises the repo without reading source files:
+Run the scanner first (the hook's note gives its exact path); it summarises the repo without reading source files:
 ```bash
 bash "<this skill's folder>/scripts/scan_project.sh" .
 ```
@@ -38,7 +40,7 @@ Examples: "Main branch is `develop`, right?", "Should QA run against the staging
 - Log everything in the Jarvis changelog `~/.claude/jarvis/memory/changelog.md`.
 
 ## Step 5 — Report
-Automatic mode: one line ("I set this project up for Jarvis: <stack>, <n> project agents. Say `jarvis team` to see them."). On-demand mode: one short summary: stack detected, team set up (global + new), commands Jarvis will use, open questions, and "say `jarvis team` any time to see who does what."
+After an accepted offer: one line ("I set this project up for Jarvis: <stack>, <n> project agents. Say `jarvis team` to see them."). On-demand mode: one short summary: stack detected, team set up (global + new), commands Jarvis will use, open questions, and "say `jarvis team` any time to see who does what."
 
 ## Re-scan
 If `jarvis-project.md` exists but the stack changed (new manifest, new service), update it rather than recreate.

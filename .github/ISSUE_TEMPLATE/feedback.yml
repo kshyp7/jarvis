@@ -1,0 +1,48 @@
+name: Jarvis feedback
+description: Tell us whether Jarvis is making your work easier. Tip — say "jarvis feedback" in Claude Code to get this pre-filled with your local numbers.
+title: "Feedback: "
+labels: ["feedback"]
+body:
+  - type: dropdown
+    id: rating
+    attributes:
+      label: Overall, how is Jarvis working for you?
+      options:
+        - "5 — it clearly makes things better"
+        - "4 — mostly better"
+        - "3 — about the same as plain Claude Code"
+        - "2 — it gets in the way sometimes"
+        - "1 — it makes things worse"
+    validations:
+      required: true
+  - type: dropdown
+    id: problems
+    attributes:
+      label: Compared with plain Claude Code, your problems are…
+      options:
+        - Fewer
+        - About the same
+        - More
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What got better?
+      placeholder: e.g. fewer back-and-forth questions, it caught a missing test, it stopped a retry loop
+  - type: textarea
+    id: worse
+    attributes:
+      label: What got in the way or surprised you?
+      placeholder: e.g. it asked too many questions, it took over a request I didn't mean for it
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Your Jarvis numbers (optional)
+      description: Paste the "What Jarvis did" part of `jarvis feedback`. It contains counts only, no code or project names.
+      render: markdown
+  - type: input
+    id: setup
+    attributes:
+      label: Jarvis version, OS, and how you use Claude Code
+      placeholder: e.g. 1.0.3, macOS, desktop app

@@ -125,7 +125,7 @@ ul{padding-left:1.2em}li{margin-bottom:4px}
 </header>
 
 <nav class="scroll">
-<a href="#use">Using it</a><a href="#examples">Examples</a><a href="#sizes">Task sizes</a><a href="#team">The team</a><a href="#tokens">Saving tokens</a><a href="#grow">Growing</a><a href="#init">Automatic setup</a><a href="#install">Install</a><a href="#limits">Limits</a>
+<a href="#use">Using it</a><a href="#examples">Examples</a><a href="#sizes">Task sizes</a><a href="#team">The team</a><a href="#tokens">Saving tokens</a><a href="#grow">Growing</a><a href="#init">Project setup</a><a href="#install">Install</a><a href="#limits">Limits</a>
 </nav>
 
 <section class="band" id="use">
@@ -148,7 +148,9 @@ jarvis client shared this email, what is the issue: …
 jarvis check that bulk upload works on the xyz page
 jarvis test the auth module
 
-jarvis init      re-scan this project (setup is automatic)
+jarvis init      set up or re-scan this project
+jarvis feedback  see what Jarvis did for you and tell us how it's going
+jarvis mode      auto (steps in on project work) or named (only when called)
 jarvis team      who does what here
 jarvis status    what's in flight
 jarvis budget    where my tokens went, then lean mode
@@ -241,8 +243,8 @@ jarvis advise    mentor / friend mode</pre>
 <p>Agents and skills sometimes go in circles, retrying the same failing step and burning budget. Jarvis tackles this three ways. It measures real token use, rules shape how it works, and an optional guard enforces them while it runs.</p>
 <div class="stat">
 <div><div class="big">2</div><p>failures of the same approach and Jarvis has to change approach</p></div>
-<div><div class="big">3</div><p>identical tool calls within the last 40 trigger a warning to the model</p></div>
-<div><div class="big">5</div><p>identical calls and the guard blocks the next one</p></div>
+<div><div class="big">2</div><p>identical failed tool calls trigger a warning to the model</p></div>
+<div><div class="big">4</div><p>identical failures with nothing changed, and the guard blocks the next try</p></div>
 <div><div class="big">500k</div><p>full-price tokens, and Jarvis tells you the running total in one line, again every 500k after</p></div>
 </div>
 <div class="two">
@@ -261,7 +263,7 @@ jarvis advise    mentor / friend mode</pre>
 <div>
 <h3>The guard</h3>
 <p>A small script runs before and after every tool call in Claude Code. It only warns or blocks. It never approves anything, so it can't weaken your permission settings. If it hits an internal error, it stays silent and gets out of the way.</p>
-<p>When it fires, Jarvis has to stop, summarise what it tried, and either change strategy or ask you. After 150 tool calls in one session it also pauses to check it's still making progress.</p>
+<p>It only counts calls that fail. Re-running tests, checking git or taking screenshots again is normal work and never blocked. When it fires, Jarvis has to find the cause or change strategy, and ask you if it's stuck.</p>
 </div>
 </div>
 <h3 style="margin-top:22px">Real token numbers: <code>jarvis budget</code></h3>
@@ -313,12 +315,12 @@ jarvis advise    mentor / friend mode</pre>
 
 <section class="band" id="init">
 <div class="wrap">
-<h2>New project? Setup happens by itself</h2>
-<p>Jarvis checks each project as Claude Code opens. If it hasn't seen the project before, it sets it up during your first request and then does what you asked. You don't need to type a command. When the project's dependency or build files change, Jarvis refreshes its notes. Outside a project, it stays silent.</p>
+<h2>New project? Jarvis offers to set it up</h2>
+<p>The first time you talk to Jarvis in a project it hasn't seen, it does what you asked, then offers in one line to set the project up. Nothing is written to your project unless you say yes (or type <code>jarvis init</code>). When the project's dependency or build files change, it offers to refresh its notes. If you never say "jarvis", it stays out of the way.</p>
 <div class="grid">
 <div class="card"><h3>Scan cheaply</h3><p>A script summarises the project: languages, frameworks, tests, CI, Docker, existing AI setup and the most-changed files. It doesn't open source files.</p></div>
 <div class="card"><h3>Choose the team</h3><p>The 8 core agents are always there. Jarvis adds project-specific ones only where they'll help, usually 0 to 4. Examples: an iOS specialist, a payments expert, a runbook skill.</p></div>
-<div class="card"><h3>Write, don't interrupt</h3><p>Jarvis writes a short project brief and links it from the project's CLAUDE.md. It doesn't stop you with questions. It uses sensible defaults and lists its assumptions in the brief for you to check. Say <code>jarvis init</code> any time for a full re-scan with questions.</p></div>
+<div class="card"><h3>Write, once you agree</h3><p>After your yes, Jarvis writes a short project brief and links it from the project's CLAUDE.md. It uses sensible defaults and lists its assumptions in the brief for you to check. Say <code>jarvis init</code> any time for a full re-scan with questions.</p></div>
 </div>
 </div>
 </section>
@@ -341,7 +343,7 @@ jarvis advise    mentor / friend mode</pre>
 <tbody>
 <tr><td><code>SKILL.md</code></td><td>The operating loop (in the plugin, shared by everyone)</td></tr>
 <tr><td><code>references/</code></td><td>Persona, team routing, token rules, playbooks, document templates, project setup, self-improvement</td></tr>
-<tr><td><code>scripts/</code></td><td>Token and loop guard, token report, automatic setup, project scanner</td></tr>
+<tr><td><code>scripts/</code></td><td>Token and loop guard, token report, setup offer, project scanner</td></tr>
 <tr><td><code>agents/</code></td><td>The eight specialists</td></tr>
 <tr><td><code>~/.claude/jarvis/</code></td><td>Your personal Jarvis: rules it learned for you, notes for each specialist, memory and its changelog. Plugin updates never touch it.</td></tr>
 </tbody>

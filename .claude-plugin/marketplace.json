@@ -2,13 +2,21 @@
   "name": "jarvis",
   "description": "Jarvis, an AI engineering lead plugin for Claude Code.",
   "owner": {
-    "name": "Kashyap"
+    "name": "Kashyap",
+    "url": "https://github.com/kshyp7"
   },
   "plugins": [
     {
       "name": "jarvis",
       "source": "./",
-      "description": "Jarvis, your AI engineering lead for Claude Code: one assistant that leads a team of specialist agents, fills the gaps in your requests, and keeps token use in check."
+      "description": "Jarvis, your AI engineering lead for Claude Code: one assistant that leads a team of specialist agents, fills the gaps in your requests, and keeps token use in check.",
+      "author": {
+        "name": "Kashyap",
+        "url": "https://github.com/kshyp7"
+      },
+      "homepage": "https://kshyp7.github.io/jarvis/",
+      "repository": "https://github.com/kshyp7/jarvis",
+      "license": "MIT"
     }
   ]
 }
