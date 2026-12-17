@@ -66,7 +66,7 @@ ul{padding-left:1.2em}li{margin-bottom:4px}
 <header class="band">
 <div class="wrap">
 <h1>How Jarvis works</h1>
-<p class="lede">Jarvis is for anyone who uses Claude Code: developers, experts in a hurry, founders, project managers, and people who don't know IT roles. You talk to one assistant, Jarvis. It reads your request carefully, asks only the questions that matter, and covers what you didn't think to mention. Small work it does itself; bigger work goes to the right specialist. It checks the result, keeps token spend in check, and gets better the more you use it.</p>
+<p class="lede">Jarvis is for anyone who uses Claude Code: developers, experts in a hurry, founders, project managers, and people who don't know IT roles. You talk to one assistant, Jarvis. It reads your request carefully, asks only the questions that matter, and covers what you didn't think to mention. Small work it does itself; bigger work goes to the right specialist. It checks the result, keeps token spend in check, stops risky commands until you say yes, and gets better the more you use it.</p>
 
 <figure>
 <svg viewBox="0 0 1100 400" role="img" aria-label="Jarvis request loop: you speak to Jarvis, it reads the request three times, sizes it, asks questions if needed, then either does small work itself or briefs specialist agents, verifies, reports, and learns. A guard watches every step for loops.">
@@ -125,14 +125,16 @@ ul{padding-left:1.2em}li{margin-bottom:4px}
 </header>
 
 <nav class="scroll">
-<a href="#use">Using it</a><a href="#examples">Examples</a><a href="#sizes">Task sizes</a><a href="#team">The team</a><a href="#tokens">Saving tokens</a><a href="#grow">Growing</a><a href="#init">Project setup</a><a href="#install">Install</a><a href="#limits">Limits</a>
+<a href="#use">Using it</a><a href="#examples">Examples</a><a href="#sizes">Task sizes</a><a href="#team">The team</a><a href="#checks">Built-in checks</a><a href="#tokens">Saving tokens</a><a href="#grow">Growing</a><a href="#init">Project setup</a><a href="#install">Install &amp; update</a><a href="#feedback">Feedback</a><a href="#limits">Limits</a>
 </nav>
 
 <section class="band" id="use">
 <div class="wrap two">
 <div>
 <h2>You only ever talk to Jarvis</h2>
-<p>Start any message with "jarvis" and say what you need in plain words. You don't pick agents or tools: Jarvis decides who should work on it and when.</p>
+<p>Say what you need in plain words. You don't pick agents or tools: Jarvis decides who should work on it and when.</p>
+<p><b>You don't even have to say its name.</b> In auto mode (the default), Jarvis looks at each message. Real project work (a fix, a feature, testing, a review, a deploy, a client email, an estimate or a document) gets its full process, quietly. Quick questions, short replies and chat get plain Claude Code. Prefer to call it yourself? Say <code>jarvis mode named</code> and it steps in only when a message starts with "jarvis".</p>
+<p>Or type <code>/jarvis</code> in the message box to pick a command from the list, with nothing to remember.</p>
 <p>You don't need to know which IT roles a task needs. Jarvis looks at your request as a BA, QA, security reviewer, designer, DevOps engineer and client would, and covers the gaps: the test you didn't ask for, the edge case you forgot, the real question behind a client's email. It tells you in one line what it added. It talks to experts briefly and technically, and explains the "why" to people outside IT.</p>
 <p>It reads every request three times before it acts:</p>
 <ul>
@@ -156,7 +158,11 @@ jarvis status    what's in flight
 jarvis budget    where my tokens went, then lean mode
 jarvis upgrade   learn from this task
 jarvis doc prd   write a document
-jarvis advise    mentor / friend mode</pre>
+jarvis advise    mentor / friend mode
+
+/jarvis:review   review my changes before I ship
+/jarvis:init  /jarvis:budget  /jarvis:feedback
+/jarvis:mode  /jarvis:status  /jarvis:team …</pre>
 </div>
 </div>
 </section>
@@ -237,7 +243,26 @@ jarvis advise    mentor / friend mode</pre>
 </div>
 </section>
 
-<section class="band" id="tokens">
+<section class="band" id="checks">
+<div class="wrap">
+<h2>Built-in checks that work while you do</h2>
+<p>Instructions can be forgotten; checks can't. These run as small scripts inside Claude Code on every session, whether or not you mention Jarvis. Each one is quiet until it's needed.</p>
+<div class="grid">
+<div class="card"><h3>"Did you test it?"</h3><p>If Claude changed code but ran no test, build, lint or type check after the change, it's sent back once before it can say it's done. It runs the quickest real check, or tells you plainly what's unverified and how you can check it. Docs-only edits are left alone.</p></div>
+<div class="card"><h3>Safety net</h3><p>Before a risky command runs, you get a prompt that explains the risk in plain words, and you decide:</p>
+<ul>
+<li>force-push, hard reset, deleting branches, discarding all changes</li>
+<li><code>rm -rf</code> on your home folder, the whole project or anything outside it</li>
+<li>SQL that drops tables or deletes every row</li>
+<li>a commit that contains a password, an API key or a <code>.env</code> file</li>
+</ul>
+<p class="note">It never blocks or approves anything on its own. Normal commands pass straight through.</p></div>
+<div class="card"><h3>Loop guard</h3><p>When the exact same step keeps failing, the guard warns after 2 failures and blocks the 5th try until something changes. Repeating steps that work, like running tests again, is never blocked. <a href="#tokens">More below.</a></p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="tokens">
 <div class="wrap">
 <h2>Saving tokens: real numbers, rules and a watchdog</h2>
 <p>Agents and skills sometimes go in circles, retrying the same failing step and burning budget. Jarvis tackles this three ways. It measures real token use, rules shape how it works, and an optional guard enforces them while it runs.</p>
@@ -278,7 +303,7 @@ jarvis advise    mentor / friend mode</pre>
 </div>
 </section>
 
-<section class="band alt" id="grow">
+<section class="band" id="grow">
 <div class="wrap two">
 <div>
 <h2>It grows the more you use it</h2>
@@ -313,10 +338,10 @@ jarvis advise    mentor / friend mode</pre>
 </div>
 </section>
 
-<section class="band" id="init">
+<section class="band alt" id="init">
 <div class="wrap">
 <h2>New project? Jarvis offers to set it up</h2>
-<p>The first time you talk to Jarvis in a project it hasn't seen, it does what you asked, then offers in one line to set the project up. Nothing is written to your project unless you say yes (or type <code>jarvis init</code>). When the project's dependency or build files change, it offers to refresh its notes. If you never say "jarvis", it stays out of the way.</p>
+<p>The first time you talk to Jarvis in a project it hasn't seen, it does what you asked, then offers in one line to set the project up. Nothing is written to your project unless you say yes (or type <code>jarvis init</code>). When the project's dependency or build files change, it offers to refresh its notes. The offer only comes when you call Jarvis by name, and only once per project until you answer.</p>
 <div class="grid">
 <div class="card"><h3>Scan cheaply</h3><p>A script summarises the project: languages, frameworks, tests, CI, Docker, existing AI setup and the most-changed files. It doesn't open source files.</p></div>
 <div class="card"><h3>Choose the team</h3><p>The 8 core agents are always there. Jarvis adds project-specific ones only where they'll help, usually 0 to 4. Examples: an iOS specialist, a payments expert, a runbook skill.</p></div>
@@ -325,7 +350,7 @@ jarvis advise    mentor / friend mode</pre>
 </div>
 </section>
 
-<section class="band alt" id="install">
+<section class="band" id="install">
 <div class="wrap two">
 <div>
 <h2>Getting it</h2>
@@ -335,7 +360,16 @@ jarvis advise    mentor / friend mode</pre>
 /plugin install jarvis@jarvis</pre>
 <p><b>Or with git</b>, in a terminal:</p>
 <pre>git clone https://github.com/kshyp7/jarvis.git ~/.claude/skills/jarvis</pre>
-<p>Code and updates: <a href="https://github.com/kshyp7/jarvis">github.com/kshyp7/jarvis</a>. Then start a new session and say <code>jarvis what does this project do?</code>. Update from the <code>/plugin</code> menu or with <code>git pull</code>; remove the same way. Jarvis adds about 700 tokens to a session until you actually use it.</p>
+<p>Code: <a href="https://github.com/kshyp7/jarvis">github.com/kshyp7/jarvis</a>. Then start a new session and say <code>jarvis what does this project do?</code>, or type <code>/jarvis</code>.</p>
+<h3>Staying up to date</h3>
+<p>New versions <b>don't install by themselves</b> unless you turn auto-update on. Claude Code leaves it off for plugins outside Anthropic's own marketplace.</p>
+<ul>
+<li><b>Recommended, once:</b> type <code>/plugin</code>, open <b>Marketplaces</b>, choose <b>jarvis</b> and switch auto-update on.</li>
+<li><b>Update now:</b> <code>/plugin</code> → <b>Installed</b> → Jarvis → <b>Update now</b>, the <b>Update</b> button in the desktop app, or <code>claude plugin update jarvis@jarvis</code>.</li>
+<li><b>Installed with git:</b> <code>cd ~/.claude/skills/jarvis &amp;&amp; git pull</code>.</li>
+<li>Then type <code>/reload-plugins</code> or start a new session. Until then the old version keeps running.</li>
+</ul>
+<p class="note">What changed in each version: <a href="https://github.com/kshyp7/jarvis/blob/main/CHANGELOG.md">changelog</a>. Cost: Jarvis's description adds a few hundred tokens to each session. In auto mode, each message of four or more words also carries a short note of about 90 tokens; <code>jarvis mode named</code> removes it.</p>
 </div>
 <div>
 <h3>Where things live</h3>
@@ -343,11 +377,33 @@ jarvis advise    mentor / friend mode</pre>
 <tbody>
 <tr><td><code>SKILL.md</code></td><td>The operating loop (in the plugin, shared by everyone)</td></tr>
 <tr><td><code>references/</code></td><td>Persona, team routing, token rules, playbooks, document templates, project setup, self-improvement</td></tr>
-<tr><td><code>scripts/</code></td><td>Token and loop guard, token report, setup offer, project scanner</td></tr>
+<tr><td><code>commands/</code></td><td>The <code>/jarvis:…</code> slash commands</td></tr>
+<tr><td><code>scripts/</code></td><td>Loop guard and token alerts, "did you test it?" check, safety net, auto mode, token report, feedback, setup offer, project scanner</td></tr>
 <tr><td><code>agents/</code></td><td>The eight specialists</td></tr>
 <tr><td><code>~/.claude/jarvis/</code></td><td>Your personal Jarvis: rules it learned for you, notes for each specialist, memory and its changelog. Plugin updates never touch it.</td></tr>
 </tbody>
 </table>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="feedback">
+<div class="wrap two">
+<div>
+<h2>Is it helping? Tell us</h2>
+<p>Say <code>jarvis feedback</code> (or <code>/jarvis:feedback</code>). Jarvis shows what it did for you, counted on your own machine:</p>
+<ul>
+<li>requests it handled and retry loops it stopped</li>
+<li>risky commands it paused for your OK</li>
+<li>times it went back to test code before saying done</li>
+<li>token alerts, and the rules it has learned for you</li>
+</ul>
+<p>Then it asks three quick questions and drafts a short note. <b>Nothing is sent unless you say yes.</b> It never includes project names, file paths or code.</p>
+</div>
+<div>
+<h3>Prefer a form?</h3>
+<p>Fill in the <a href="https://github.com/kshyp7/jarvis/issues/new?template=feedback.yml">feedback form on GitHub</a>. It takes a minute.</p>
+<p class="note">After about 15 requests Jarvis invites you once to share feedback. <code>JARVIS_FEEDBACK_NUDGE=0</code> turns that off.</p>
 </div>
 </div>
 </section>
@@ -359,7 +415,8 @@ jarvis advise    mentor / friend mode</pre>
 <ul>
 <li><b>"Always correct" means always checked.</b> Jarvis has to run the tests or the app before it says something works, and it names anything it couldn't verify. It can still be wrong. It just won't claim results it didn't see.</li>
 <li><b>Claude Code only.</b> Jarvis is built on Claude Code's skills, subagents and hooks, so it doesn't run in other AI coding tools. It does know them well, though. Ask it to compare ChatGPT, Gemini, Cursor or Copilot, or to coach you on prompts and token costs. It says when its information about another tool might be out of date.</li>
-<li><b>It asks before</b> force-pushing, deleting data, deploying to production, or sending or publishing anything. It never commits secrets.</li>
+<li><b>It asks before</b> force-pushing, deleting data, deploying to production, or sending or publishing anything. It never commits secrets. The safety net backs this up with a real prompt, but it catches common patterns, not every possible risky command.</li>
+<li><b>Auto mode is a judgement call.</b> Claude decides from each message whether it's project work, so now and then Jarvis may step in when you didn't need it or stay out when you did. Start with "jarvis" to be sure, or switch to <code>jarvis mode named</code>.</li>
 </ul>
 </div>
 <div>
