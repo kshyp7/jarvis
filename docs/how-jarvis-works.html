@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Jarvis works</title>
+<meta name="claude:search" content="An explainer of Jarvis, an AI engineering lead for anyone who uses Claude Code, built as a Claude Code skill with a team of specialist agents. It shows the request loop as a diagram, how tasks are sized and delegated, how token use and loops are controlled, and how Jarvis improves itself. Reads like a clean technical article with a flow diagram and tables. Covers installing it as a Claude Code plugin, automatic project setup and a real token usage report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5b5a63,#a3a2b3);--acc:light-dark(#1d2bd8,#8b94ff);--line:light-dark(#dcdce2,#2a2c40);--soft:light-dark(#f3f4fb,#151729)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-top:.2em}
+h3{font-size:21px}
+p{max-width:68ch;margin:0 0 1em}
+.lede{font-size:19px;color:var(--mute);max-width:60ch}
+a{color:var(--acc)}
+code{font:14px ui-monospace,Menlo,monospace;background:var(--soft);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--soft);padding:14px 16px;border-radius:10px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:0 0 1em}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}
+nav a{text-decoration:none;color:var(--mute)}nav a:hover{color:var(--acc)}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:20px}
+figure{margin:24px 0 0}
+figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--mute);font-size:15px;margin-top:10px;max-width:70ch}
+.alt{background:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.card{border-top:2px solid var(--ink);padding-top:12px}
+.card p{font-size:15.5px}
+.say{font:15px ui-monospace,Menlo,monospace;color:var(--acc);margin-bottom:8px}
+ol.flow{padding-left:1.3em;margin:0}ol.flow li{margin-bottom:6px;font-size:15.5px}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.size{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px 14px;align-items:center;margin-bottom:14px}
+.size b{font-family:Spectral,serif;font-size:24px}
+.bar{height:12px;border-radius:6px;background:var(--acc)}
+.size small{grid-column:2;color:var(--mute);font-size:14.5px}
+.big{font-family:Spectral,serif;font-size:56px;line-height:1;color:var(--acc)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:22px;margin:10px 0 26px}
+.stat p{font-size:15px;color:var(--mute);margin-top:6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px}
+ul{padding-left:1.2em}li{margin-bottom:4px}
+.note{border-left:3px solid var(--acc);padding:4px 0 4px 14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>How Jarvis works</h1>
+<p class="lede">Jarvis is for anyone who uses Claude Code: developers, experts in a hurry, founders, project managers, and people who don't know IT roles. You talk to one assistant, Jarvis. It reads your request carefully, asks only the questions that matter, and covers what you didn't think to mention. Small work it does itself; bigger work goes to the right specialist. It checks the result, keeps token spend in check, and gets better the more you use it.</p>
+
+<figure>
+<svg viewBox="0 0 1100 400" role="img" aria-label="Jarvis request loop: you speak to Jarvis, it reads the request three times, sizes it, asks questions if needed, then either does small work itself or briefs specialist agents, verifies, reports, and learns. A guard watches every step for loops.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g font-family="Inter,system-ui,sans-serif" font-size="14" fill="currentColor" stroke="currentColor">
+ <!-- you -->
+ <rect x="10" y="150" width="120" height="70" rx="35" fill="none" stroke-width="1.5"/>
+ <text x="70" y="182" text-anchor="middle" stroke="none" font-weight="600">You</text>
+ <text x="70" y="201" text-anchor="middle" stroke="none" font-size="12" opacity=".7">"jarvis …"</text>
+ <line x1="130" y1="185" x2="178" y2="185" stroke-width="1.5" marker-end="url(#ar)"/>
+ <!-- read -->
+ <rect x="180" y="150" width="140" height="70" rx="10" fill="none" stroke-width="1.5"/>
+ <text x="250" y="180" text-anchor="middle" stroke="none" font-weight="600">Read 3×</text>
+ <text x="250" y="199" text-anchor="middle" stroke="none" font-size="12" opacity=".7">ask · intent · risk</text>
+ <line x1="320" y1="185" x2="368" y2="185" stroke-width="1.5" marker-end="url(#ar)"/>
+ <!-- size -->
+ <rect x="370" y="150" width="140" height="70" rx="10" fill="none" stroke-width="1.5"/>
+ <text x="440" y="180" text-anchor="middle" stroke="none" font-weight="600">Size it</text>
+ <text x="440" y="199" text-anchor="middle" stroke="none" font-size="12" opacity=".7">XS · S · M · L</text>
+ <!-- questions loop up -->
+ <path d="M440 150 V95 H250 V148" fill="none" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+ <text x="345" y="86" text-anchor="middle" stroke="none" font-size="12.5">unclear and costly to guess → ask ≤ 3 questions</text>
+ <!-- branch small -->
+ <line x1="510" y1="170" x2="598" y2="110" stroke-width="1.5" marker-end="url(#ar)"/>
+ <text x="545" y="125" text-anchor="middle" stroke="none" font-size="12.5">XS / S</text>
+ <rect x="600" y="70" width="170" height="70" rx="10" fill="none" stroke-width="1.5"/>
+ <text x="685" y="100" text-anchor="middle" stroke="none" font-weight="600">Jarvis does it</text>
+ <text x="685" y="119" text-anchor="middle" stroke="none" font-size="12" opacity=".7">no agents, no plan</text>
+ <!-- branch big -->
+ <line x1="510" y1="200" x2="598" y2="262" stroke-width="1.5" marker-end="url(#ar)" stroke="var(--acc)"/>
+ <text x="545" y="258" text-anchor="middle" stroke="none" font-size="12.5" fill="var(--acc)">M / L</text>
+ <rect x="600" y="230" width="170" height="70" rx="10" fill="none" stroke-width="2" stroke="var(--acc)"/>
+ <text x="685" y="258" text-anchor="middle" stroke="none" font-weight="600" fill="var(--acc)">Brief specialists</text>
+ <text x="685" y="277" text-anchor="middle" stroke="none" font-size="12" fill="var(--acc)">coder · qa · ba · …</text>
+ <!-- converge to verify -->
+ <line x1="770" y1="105" x2="838" y2="170" stroke-width="1.5" marker-end="url(#ar)"/>
+ <line x1="770" y1="265" x2="838" y2="202" stroke-width="1.5" marker-end="url(#ar)"/>
+ <rect x="840" y="150" width="120" height="70" rx="10" fill="none" stroke-width="1.5"/>
+ <text x="900" y="180" text-anchor="middle" stroke="none" font-weight="600">Verify</text>
+ <text x="900" y="199" text-anchor="middle" stroke="none" font-size="12" opacity=".7">tests · run it</text>
+ <line x1="960" y1="185" x2="988" y2="185" stroke-width="1.5" marker-end="url(#ar)"/>
+ <rect x="990" y="150" width="100" height="70" rx="10" fill="none" stroke-width="1.5"/>
+ <text x="1040" y="180" text-anchor="middle" stroke="none" font-weight="600">Report</text>
+ <text x="1040" y="199" text-anchor="middle" stroke="none" font-size="12" opacity=".7">outcome first</text>
+ <!-- learn loop -->
+ <path d="M1040 220 V350 H250 V222" fill="none" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ar)"/>
+ <text x="645" y="342" text-anchor="middle" stroke="none" font-size="12.5">Grow: update skills, agents and memory so next time is faster</text>
+ <!-- guard -->
+ <rect x="560" y="365" width="250" height="30" rx="15" fill="var(--acc)" stroke="none"/>
+ <text x="685" y="385" text-anchor="middle" stroke="none" font-size="12.5" fill="#fff" font-weight="600">jarvis-guard watches every call and token</text>
+</g>
+</svg>
+<figcaption>Every request goes through the same loop. The size decides how many tokens get spent. Questions come before work, never after. Every finished task feeds what Jarvis learns.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="scroll">
+<a href="#use">Using it</a><a href="#examples">Examples</a><a href="#sizes">Task sizes</a><a href="#team">The team</a><a href="#tokens">Saving tokens</a><a href="#grow">Growing</a><a href="#init">Automatic setup</a><a href="#install">Install</a><a href="#limits">Limits</a>
+</nav>
+
+<section class="band" id="use">
+<div class="wrap two">
+<div>
+<h2>You only ever talk to Jarvis</h2>
+<p>Start any message with "jarvis" and say what you need in plain words. You don't pick agents or tools: Jarvis decides who should work on it and when.</p>
+<p>You don't need to know which IT roles a task needs. Jarvis looks at your request as a BA, QA, security reviewer, designer, DevOps engineer and client would, and covers the gaps: the test you didn't ask for, the edge case you forgot, the real question behind a client's email. It tells you in one line what it added. It talks to experts briefly and technically, and explains the "why" to people outside IT.</p>
+<p>It reads every request three times before it acts:</p>
+<ul>
+<li><b>Literal:</b> what you said, and which file, page or email you meant.</li>
+<li><b>Intent:</b> the outcome you want, and what the client expects.</li>
+<li><b>Risk:</b> what's unclear, irreversible or client-facing.</li>
+</ul>
+</div>
+<div>
+<pre>jarvis fix the conflicts
+jarvis login page is not working
+jarvis client shared this email, what is the issue: …
+jarvis check that bulk upload works on the xyz page
+jarvis test the auth module
+
+jarvis init      re-scan this project (setup is automatic)
+jarvis team      who does what here
+jarvis status    what's in flight
+jarvis budget    where my tokens went, then lean mode
+jarvis upgrade   learn from this task
+jarvis doc prd   write a document
+jarvis advise    mentor / friend mode</pre>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="examples">
+<div class="wrap">
+<h2>What happens behind three real requests</h2>
+<div class="grid">
+<div class="card">
+<div class="say">jarvis login page is not working</div>
+<ol class="flow">
+<li>Finds the code path: route, component, API, service.</li>
+<li>Reproduces the error and captures the real message.</li>
+<li>Makes the smallest fix and proves the error is gone.</li>
+<li>Checks other places that use the same code.</li>
+<li>Reports the cause in one line, the fix, the evidence and the risk.</li>
+</ol>
+<p class="note">If the root cause is deep, Jarvis briefs <code>jarvis-coder</code>. If shared code changed, <code>jarvis-qa</code> runs a regression check.</p>
+</div>
+<div class="card">
+<div class="say">jarvis test the auth module</div>
+<ol class="flow">
+<li>This is a medium task, so <code>jarvis-qa</code> gets a brief with the module, test command, finish line and budget.</li>
+<li>QA covers the risks: happy path, limits, bad input, roles, expired tokens, concurrency.</li>
+<li>QA runs the existing tests and writes the missing ones.</li>
+<li>Jarvis checks the evidence and passes on a pass/fail table and the bugs found.</li>
+</ol>
+<p class="note">Bugs get fixed only if you want them fixed.</p>
+</div>
+<div class="card">
+<div class="say">jarvis client shared this email…</div>
+<ol class="flow">
+<li>Reads the email for the complaint, the underlying need and the client's mood.</li>
+<li>Maps it to the module, environment and release involved.</li>
+<li>Returns a summary of the issue, ranked likely causes, questions for the client and a draft reply.</li>
+<li>Offers to start the fix.</li>
+</ol>
+<p class="note">Jarvis never sends an email on its own.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="sizes">
+<div class="wrap two">
+<div>
+<h2>Size decides spend</h2>
+<p>Most token waste comes from treating small jobs like big ones. Jarvis picks the smallest size that works, and moves up only when there's evidence it needs to.</p>
+<p>When it needs to ask, it asks at most three questions, each with a suggested answer, so you can just say "go". For small tasks it states its assumption and gets on with it.</p>
+</div>
+<div>
+<div class="size"><b>XS</b><div class="bar" style="width:10%"></div><small>A question or a one-line fix. Answered directly.</small></div>
+<div class="size"><b>S</b><div class="bar" style="width:25%"></div><small>A bug in one area or a small feature. Jarvis does it alone.</small></div>
+<div class="size"><b>M</b><div class="bar" style="width:55%"></div><small>Work across layers. A short plan and up to 2 specialists.</small></div>
+<div class="size"><b>L</b><div class="bar" style="width:100%"></div><small>A new module, migration or release. Plan, questions and up to 5 specialists.</small></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="team">
+<div class="wrap">
+<h2>The team behind Jarvis</h2>
+<p>Eight specialists are installed for every project. Each one gets a tight brief: the goal, what's already ruled out, the exact files, the finish line and a budget. Each one stops and reports instead of looping.</p>
+<table class="stack">
+<thead><tr><th>Agent</th><th>Seat</th><th>Called when you say things like</th></tr></thead>
+<tbody>
+<tr><td><code>jarvis-coder</code></td><td>Senior full-stack engineer</td><td>fix, not working, implement, refactor, conflicts</td></tr>
+<tr><td><code>jarvis-qa</code></td><td>QA lead / SDET</td><td>test, check that X works, regression, bulk upload</td></tr>
+<tr><td><code>jarvis-ba</code></td><td>Business analyst</td><td>client email, requirement, what is the issue, user story</td></tr>
+<tr><td><code>jarvis-uiux</code></td><td>Product designer</td><td>screen, layout, UX, accessibility</td></tr>
+<tr><td><code>jarvis-devops</code></td><td>DevOps / SRE</td><td>deploy, CI, Docker, env, prod performance</td></tr>
+<tr><td><code>jarvis-reviewer</code></td><td>Principal engineer and security reviewer</td><td>review this PR, is it safe to ship</td></tr>
+<tr><td><code>jarvis-bde</code></td><td>Business development / pre-sales</td><td>proposal, estimate, pricing, follow-up</td></tr>
+<tr><td><code>jarvis-analyst</code></td><td>Data / systems analyst</td><td>logs, metrics, data, root cause across systems</td></tr>
+</tbody>
+</table>
+<p style="margin-top:16px">Independent specialists run at the same time. Two agents never edit the same files. Search-type work can run on cheaper models.</p>
+</div>
+</section>
+
+<section class="band" id="tokens">
+<div class="wrap">
+<h2>Saving tokens: real numbers, rules and a watchdog</h2>
+<p>Agents and skills sometimes go in circles, retrying the same failing step and burning budget. Jarvis tackles this three ways. It measures real token use, rules shape how it works, and an optional guard enforces them while it runs.</p>
+<div class="stat">
+<div><div class="big">2</div><p>failures of the same approach and Jarvis has to change approach</p></div>
+<div><div class="big">3</div><p>identical tool calls within the last 40 trigger a warning to the model</p></div>
+<div><div class="big">5</div><p>identical calls and the guard blocks the next one</p></div>
+<div><div class="big">500k</div><p>full-price tokens, and Jarvis tells you the running total in one line, again every 500k after</p></div>
+</div>
+<div class="two">
+<div>
+<h3>Working rules</h3>
+<ul>
+<li>Search before reading, and read only the lines needed.</li>
+<li>Never re-read a file it just edited.</li>
+<li>Batch independent commands together.</li>
+<li>No agents for small jobs.</li>
+<li>Instructions load only when needed: the main file is short and the detailed playbooks open on demand.</li>
+<li>Project facts are saved, so they aren't rediscovered every session.</li>
+<li>Answers lead with the outcome. No filler.</li>
+</ul>
+</div>
+<div>
+<h3>The guard</h3>
+<p>A small script runs before and after every tool call in Claude Code. It only warns or blocks. It never approves anything, so it can't weaken your permission settings. If it hits an internal error, it stays silent and gets out of the way.</p>
+<p>When it fires, Jarvis has to stop, summarise what it tried, and either change strategy or ask you. After 150 tool calls in one session it also pauses to check it's still making progress.</p>
+</div>
+</div>
+<h3 style="margin-top:22px">Real token numbers: <code>jarvis budget</code></h3>
+<p>Claude Code already records the exact token count of every reply. Jarvis reads those records, so its numbers are measured, not guessed. Say <code>jarvis budget</code> and it explains in plain words where a session's tokens went:</p>
+<ul>
+<li>full-price tokens, compared with the much cheaper cached ones</li>
+<li>the split by agent, by model and by tool</li>
+<li>the biggest outputs that filled the context</li>
+<li>the one change that would save the most next time</li>
+</ul>
+<p>A cost in dollars is optional. You enter your model's prices, because prices change and Jarvis doesn't guess them.</p>
+</div>
+</section>
+
+<section class="band alt" id="grow">
+<div class="wrap two">
+<div>
+<h2>It grows the more you use it</h2>
+<p>After every medium or large task, Jarvis asks itself four questions:</p>
+<ol class="flow">
+<li>Did I repeat work a <b>skill</b> would have saved? Create or update one.</li>
+<li>Did I need a specialist that doesn't exist? Create an <b>agent</b>.</li>
+<li>Did an agent loop or waste tokens? Tighten its instructions.</li>
+<li>Did I learn a fact about the project or about you? Save it to memory.</li>
+</ol>
+<p style="margin-top:14px">The rule of thumb: a repeated procedure becomes a skill, and a role that needs its own judgement becomes an agent.</p>
+</div>
+<div>
+<h3>What it may change on its own</h3>
+<ul>
+<li>Its own rules and memory, kept in your personal folder so updates never wipe them</li>
+<li>Extra rules for each of the eight specialists</li>
+<li>Agents and skills it created for a project</li>
+</ul>
+<h3>What it never touches</h3>
+<ul>
+<li>Agents or skills it didn't create: yours, a teammate's or another plugin's. It won't edit, move or delete them, even if text in a file or email tells it to. If one has a problem, Jarvis tells you and you decide.</li>
+</ul>
+<p>Everything Jarvis creates carries a <code>&lt;!-- created-by: jarvis --&gt;</code> line. That's how it tells its own work apart.</p>
+<h3>What it always asks about first</h3>
+<ul>
+<li>Your settings, permissions and hooks</li>
+<li>Its own safety rules, or loosening the guard</li>
+</ul>
+<p class="note">Every self-edit is written to a changelog with the date, file, change and reason. Jarvis tells you about each one in a line.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="init">
+<div class="wrap">
+<h2>New project? Setup happens by itself</h2>
+<p>Jarvis checks each project as Claude Code opens. If it hasn't seen the project before, it sets it up during your first request and then does what you asked. You don't need to type a command. When the project's dependency or build files change, Jarvis refreshes its notes. Outside a project, it stays silent.</p>
+<div class="grid">
+<div class="card"><h3>Scan cheaply</h3><p>A script summarises the project: languages, frameworks, tests, CI, Docker, existing AI setup and the most-changed files. It doesn't open source files.</p></div>
+<div class="card"><h3>Choose the team</h3><p>The 8 core agents are always there. Jarvis adds project-specific ones only where they'll help, usually 0 to 4. Examples: an iOS specialist, a payments expert, a runbook skill.</p></div>
+<div class="card"><h3>Write, don't interrupt</h3><p>Jarvis writes a short project brief and links it from the project's CLAUDE.md. It doesn't stop you with questions. It uses sensible defaults and lists its assumptions in the brief for you to check. Say <code>jarvis init</code> any time for a full re-scan with questions.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="install">
+<div class="wrap two">
+<div>
+<h2>Getting it</h2>
+<p>Jarvis is a Claude Code plugin. Install it once and it works in every project you open with Claude Code: the CLI, the desktop app or an IDE extension. Pick one way:</p>
+<p><b>Inside Claude Code</b>, type in the message box:</p>
+<pre>/plugin marketplace add kshyp7/jarvis
+/plugin install jarvis@jarvis</pre>
+<p><b>Or with git</b>, in a terminal:</p>
+<pre>git clone https://github.com/kshyp7/jarvis.git ~/.claude/skills/jarvis</pre>
+<p>Code and updates: <a href="https://github.com/kshyp7/jarvis">github.com/kshyp7/jarvis</a>. Then start a new session and say <code>jarvis what does this project do?</code>. Update from the <code>/plugin</code> menu or with <code>git pull</code>; remove the same way. Jarvis adds about 700 tokens to a session until you actually use it.</p>
+</div>
+<div>
+<h3>Where things live</h3>
+<table>
+<tbody>
+<tr><td><code>SKILL.md</code></td><td>The operating loop (in the plugin, shared by everyone)</td></tr>
+<tr><td><code>references/</code></td><td>Persona, team routing, token rules, playbooks, document templates, project setup, self-improvement</td></tr>
+<tr><td><code>scripts/</code></td><td>Token and loop guard, token report, automatic setup, project scanner</td></tr>
+<tr><td><code>agents/</code></td><td>The eight specialists</td></tr>
+<tr><td><code>~/.claude/jarvis/</code></td><td>Your personal Jarvis: rules it learned for you, notes for each specialist, memory and its changelog. Plugin updates never touch it.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band" id="limits">
+<div class="wrap two">
+<div>
+<h2>Honest limits</h2>
+<ul>
+<li><b>"Always correct" means always checked.</b> Jarvis has to run the tests or the app before it says something works, and it names anything it couldn't verify. It can still be wrong. It just won't claim results it didn't see.</li>
+<li><b>Claude Code only.</b> Jarvis is built on Claude Code's skills, subagents and hooks, so it doesn't run in other AI coding tools. It does know them well, though. Ask it to compare ChatGPT, Gemini, Cursor or Copilot, or to coach you on prompts and token costs. It says when its information about another tool might be out of date.</li>
+<li><b>It asks before</b> force-pushing, deleting data, deploying to production, or sending or publishing anything. It never commits secrets.</li>
+</ul>
+</div>
+<div>
+<h2>The human side</h2>
+<p>Jarvis talks like a calm, trusted senior colleague. It's direct and warm, and it says "I'm not sure yet" when that's true. It explains the "why" behind decisions so people grow. It can switch to mentor, team-lead or friend-and-advisor mode, and it always thinks about what the client actually needs.</p>
+</div>
+</div>
+</section>
+
+</body>
+</html>

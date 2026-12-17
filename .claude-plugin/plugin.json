@@ -1,0 +1,25 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "jarvis",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "Jarvis, your AI engineering lead for Claude Code. Say \"jarvis ...\" and it reads your request carefully, asks only the questions that matter, fills the gaps you didn't mention, brings in 8 specialist agents (coder, QA, BA, UI/UX, DevOps, reviewer, BDE, analyst) when needed, sets projects up automatically, watches token use and loops, and learns as you use it.",
+  "author": {
+    "name": "Kashyap"
+  },
+  "keywords": [
+    "agents",
+    "team",
+    "qa",
+    "code-review",
+    "token-saving",
+    "project-setup",
+    "lead"
+  ],
+  "skills": [
+    "./"
+  ],
+  "network": {
+    "hosts": []
+  }
+}

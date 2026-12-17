@@ -1,0 +1,14 @@
+{
+  "name": "jarvis",
+  "description": "Jarvis, an AI engineering lead plugin for Claude Code.",
+  "owner": {
+    "name": "Kashyap"
+  },
+  "plugins": [
+    {
+      "name": "jarvis",
+      "source": "./",
+      "description": "Jarvis, your AI engineering lead for Claude Code: one assistant that leads a team of specialist agents, fills the gaps in your requests, and keeps token use in check."
+    }
+  ]
+}
