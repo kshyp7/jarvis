@@ -1,6 +1,6 @@
 # Jarvis — your AI engineering lead (a Claude Code plugin)
 
-Repo: https://github.com/kshyp7/jarvis
+**How it works (2-minute read):** https://kshyp7.github.io/jarvis/ · **Repo:** https://github.com/kshyp7/jarvis
 
 Jarvis is a **Claude Code plugin**: one assistant, Jarvis, leading a team of 8 specialist agents. It's for anyone who uses Claude Code. That includes developers, experts in a hurry, founders, project managers, and people who don't know IT roles.
 
@@ -73,7 +73,7 @@ Add Jarvis to the project's shared Claude Code settings (`.claude/settings.json`
 
 ```
 jarvis/                        the plugin (shared, replaced on update; Jarvis never edits it)
-  .claude-plugin/              plugin.json + marketplace.json
+  .claude-plugin/              plugin.json, marketplace.json, icon.png
   SKILL.md                     the operating loop: read 2–3x → size → fill gaps → ask → delegate → budget → verify → report → grow
   references/                  persona, team routing, token rules, playbooks, documents, project setup, self-improvement
   agents/                      jarvis-coder, -qa, -ba, -uiux, -devops, -reviewer, -bde, -analyst
@@ -85,6 +85,7 @@ jarvis/                        the plugin (shared, replaced on update; Jarvis ne
     jarvis_tokens.py           token report (`jarvis budget`)
     scan_project.sh            cheap read-only project summary
   templates/                   agent brief, new-agent and new-skill templates, memory seed
+  docs/                        the "How Jarvis works" page (GitHub Pages)
 
 ~/.claude/jarvis/              your personal Jarvis (created automatically; updates never touch it)
   rules.md                     rules Jarvis learned for you; they override the defaults

@@ -12,3 +12,4 @@ Every self-edit Jarvis makes is logged here. Format: `- YYYY-MM-DD | file | chan
 - 2026-12-17 | whole repo | v1.0.0: packaged as a Claude Code plugin (plugin.json, marketplace.json, hooks/hooks.json); install.sh removed; learning moved to ~/.claude/jarvis/; "jarvis" trigger hook added | install with git clone or /plugin, updates never wipe what Jarvis learned
 - 2026-12-17 | LICENSE, plugin.json, marketplace.json, README | MIT licence, author Kashyap | ready for open source
 - 2026-12-17 | .claude-plugin/icon.png | plugin icon: white J (the lead) in a ring of 8 nodes (the team), one orange node (the gap Jarvis fills), ultramarine | listing icon for the plugin directory
+- 2026-12-17 | docs/, README.md, plugin.json | v1.0.1: page moved to docs/index.html (short link kshyp7.github.io/jarvis/) with a redirect from the old name; search and link-preview tags; homepage and repo links | easier sharing and discovery
