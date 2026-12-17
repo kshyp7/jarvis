@@ -217,25 +217,31 @@ class VerifyTests(HookTest):
 
 
 class SafetyTests(HookTest):
-    """Safety net: asks before risky commands, passes normal ones, never decides alone."""
+    """Safety net: asks only when work can really be lost; passes routine commands; remembers 'allow'."""
 
     def setUp(self):
         super().setUp()
         self.repo = os.path.realpath(os.path.join(self.tmp, "repo"))
         os.makedirs(self.repo)
-        g = lambda *a: subprocess.run(["git", *a], cwd=self.repo, check=True, capture_output=True)
-        g("init", "-q")
-        g("config", "user.email", "t@t")
-        g("config", "user.name", "t")
-        with open(os.path.join(self.repo, "a.txt"), "w") as f:
-            f.write("x\n")
-        g("add", "a.txt")
-        g("commit", "-qm", "init")
-        self.git = g
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "user.email", "t@t")
+        self.git("config", "user.name", "t")
+        self.write("a.txt", "x\n")
+        self.git("add", "a.txt")
+        self.git("commit", "-qm", "init")
 
-    def check(self, command):
-        code, out, _ = self.hook("jarvis_safety.py", payload={"tool_name": "Bash", "cwd": self.repo,
-                                                              "tool_input": {"command": command}})
+    def git(self, *a):
+        return subprocess.run(["git", *a], cwd=self.repo, check=True, capture_output=True, text=True).stdout
+
+    def write(self, name, text):
+        path = os.path.join(self.repo, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write(text)
+
+    def check(self, command, cwd=None):
+        code, out, _ = self.hook("jarvis_safety.py", payload={"session_id": self.session, "tool_name": "Bash",
+                                                              "cwd": cwd or self.repo, "tool_input": {"command": command}})
         self.assertEqual(code, 0, "safety hook must never block by exit code")
         if out is None:
             return None
@@ -243,82 +249,179 @@ class SafetyTests(HookTest):
         self.assertEqual(hso["permissionDecision"], "ask", "it may only ever ask, never allow or deny")
         return hso["permissionDecisionReason"]
 
-    def test_asks_before_destructive_commands(self):
-        risky = [
-            "git push --force origin main", "git push -f", "git push --force-with-lease",
-            "git push origin --delete feature", "git reset --hard HEAD~1", "git clean -fdx",
-            "git branch -D feature", "git checkout -- .", "git stash clear",
-            "rm -rf /", "rm -rf ~", "rm -rf ~/Documents", "rm -rf .", "rm -rf ../other",
-            "rm -fr /usr/local/x", "sudo rm -rf /var/lib", "cd src && rm -rf $HOME/x",
-            "psql -c 'DROP TABLE users'", "mysql -e 'DELETE FROM orders;'",
-            "psql -c 'TRUNCATE sessions'", "redis-cli flushall",
-        ]
-        for c in risky:
-            with self.subTest(command=c):
-                self.assertIsNotNone(self.check(c), f"should ask before: {c}")
+    def asks(self, command, **kw):
+        why = self.check(command, **kw)
+        self.assertIsNotNone(why, f"should ask before: {command}")
+        return why
 
-    def test_lets_normal_commands_through(self):
-        safe = [
-            "git status", "git push origin main", "git commit -m 'msg'", "git reset HEAD a.txt",
-            "rm -rf node_modules", "rm -rf ./dist build", "rm -rf /tmp/jarvis-x", "rm a.txt",
-            "npm test", "psql -c 'DELETE FROM orders WHERE id = 1'", "echo 'drop table'",
-            "git log --oneline -5", "ls -la",
-        ]
-        for c in safe:
-            with self.subTest(command=c):
-                self.assertIsNone(self.check(c), f"should pass: {c}")
+    def passes(self, command, **kw):
+        self.assertIsNone(self.check(command, **kw), f"should pass: {command}")
 
+    # --- push ---
+    def test_force_push_asks_only_for_shared_branches(self):
+        for c in ("git push --force origin main", "git push -f", "git push --force-with-lease origin main",
+                  "git push origin +main", "git push -f origin HEAD:develop", "git push -f origin release/2.0",
+                  "git push --mirror", "git push --all --force"):
+            with self.subTest(command=c):
+                self.asks(c)
+        self.git("checkout", "-qb", "feature/login")
+        for c in ("git push -f", "git push --force-with-lease", "git push -f origin feature/login",
+                  "git push origin +feature/login", "git push --force origin HEAD"):
+            with self.subTest(command=c):
+                self.passes(c)
+
+    def test_remote_delete_asks_only_for_shared_branches(self):
+        self.asks("git push origin --delete main")
+        self.asks("git push origin :staging")
+        self.passes("git push origin --delete feature/old")
+        self.passes("git push origin :feature/old")
+        self.passes("git push origin main")
+
+    # --- reset / clean / checkout ---
+    def test_reset_hard_asks_only_when_something_is_lost(self):
+        self.passes("git reset --hard")                       # clean tree: nothing to lose
+        self.write("a.txt", "changed\n")
+        self.assertIn("uncommitted", self.asks("git reset --hard"))
+        self.git("checkout", "--", "a.txt")
+        self.write("b.txt", "1\n"); self.git("add", "b.txt"); self.git("commit", "-qm", "two")
+        self.assertIn("drops commits", self.asks("git reset --hard HEAD~1"))
+        self.git("branch", "ahead")
+        self.git("reset", "-q", "--hard", "HEAD~1")
+        self.passes("git reset --hard ahead")                 # fast-forward: nothing lost
+
+    def test_clean_asks_only_when_files_would_go(self):
+        self.passes("git clean -fd")
+        self.write("junk/tmp.log", "x")
+        self.assertIn("1 untracked", self.asks("git clean -fd"))
+        self.passes("git clean -nd")                          # dry run
+
+    def test_discard_all_asks_only_when_there_are_changes(self):
+        for c in ("git checkout -- .", "git restore ."):
+            with self.subTest(command=c):
+                self.passes(c)
+        self.write("a.txt", "changed\n")
+        for c in ("git checkout -- .", "git checkout .", "git restore ."):
+            with self.subTest(command=c):
+                self.asks(c)
+        self.passes("git restore --staged .")                 # only unstages
+        self.passes("git checkout -- a.txt")                  # one file: normal work
+
+    def test_branch_delete_asks_only_for_unmerged_work(self):
+        self.git("branch", "merged-one")
+        self.passes("git branch -D merged-one")
+        self.git("checkout", "-qb", "wip")
+        self.write("w.txt", "1\n"); self.git("add", "w.txt"); self.git("commit", "-qm", "wip")
+        self.git("checkout", "-q", "main")
+        self.assertIn("`wip`", self.asks("git branch -D wip"))
+        self.passes("git branch -d wip")                      # git itself refuses unmerged -d
+
+    def test_stash_drop_always_asks(self):
+        self.asks("git stash drop")
+        self.asks("git stash clear")
+
+    # --- rm --- (paths are only worked out, never touched, so the project can be a made-up
+    # folder outside the temp area; a real temp project would make its neighbours "temp space")
+    FAKE_PROJECT = os.path.join(os.path.expanduser("~"), "jarvis-test-project")
+
+    def test_rm_asks_for_dangerous_targets(self):
+        for c in ("rm -rf /", "rm -rf ~", "rm -rf ~/", "rm -rf $HOME", 'rm -rf "$HOME"', "rm -rf ~/Documents",
+                  "rm -rf .", "rm -rf *", "rm -rf ./*", "rm -rf ..", "rm -rf ../other", "rm -fr /usr/local/x",
+                  "sudo rm -rf /var/lib/x", "rm -rf $UNKNOWN_VAR", "rm -rf ${UNSET}/", "rm -rf $(pwd)",
+                  "cd ~ && rm -rf Documents", "cd .. && rm -rf jarvis-test-project"):
+            with self.subTest(command=c):
+                self.asks(c, cwd=self.FAKE_PROJECT)
+
+    def test_rm_passes_routine_cleanup(self):
+        tmpdir = os.path.realpath(tempfile.gettempdir())
+        for c in ("rm -rf node_modules", "rm -rf ./dist build", "rm -rf build/*", "rm -rf src/generated",
+                  "rm -rf /tmp/jarvis-x", f"rm -rf {tmpdir}/x", "rm -rf $TMPDIR/cache",
+                  "S=/tmp/scratch; rm -rf $S/g3 $S/h3", "export D=/tmp/x && rm -rf \"$D\"",
+                  "rm -rf ~/Library/Developer/Xcode/DerivedData", "rm -rf ~/Library/Developer/Xcode/DerivedData/*",
+                  "rm -rf ~/Library/Caches/com.example.app", "rm -rf ~/.cache/pip", "rm a.txt", "rm -r build",
+                  "cd /tmp && rm -rf scratch"):
+            with self.subTest(command=c):
+                self.passes(c, cwd=self.FAKE_PROJECT)
+
+    # --- sql ---
+    def test_sql(self):
+        for c in ("psql -c 'DROP TABLE users'", "mysql -e 'DELETE FROM orders;'", "psql -c 'TRUNCATE sessions'",
+                  "redis-cli flushall"):
+            with self.subTest(command=c):
+                self.asks(c)
+        for c in ("psql -c 'DELETE FROM orders WHERE id = 1'", "psql -c 'SELECT 1'", "echo 'drop table'"):
+            with self.subTest(command=c):
+                self.passes(c)
+
+    # --- secrets ---
     def test_asks_before_committing_an_env_file(self):
-        with open(os.path.join(self.repo, ".env"), "w") as f:
-            f.write("API_KEY=abc\n")
-        self.assertIn(".env", self.check("git add . && git commit -m x"))
+        self.write(".env", "API_KEY=abc\n")
+        self.assertIn(".env", self.asks("git add . && git commit -m x"))
 
-    def test_env_example_is_fine(self):
-        with open(os.path.join(self.repo, ".env.example"), "w") as f:
-            f.write("API_KEY=\n")
-        self.git("add", ".env.example")
-        self.assertIsNone(self.check("git commit -m x"))
+    def test_harmless_config_files_pass(self):
+        self.write(".env.example", "API_KEY=\n")
+        self.write(".npmrc", "registry=https://registry.npmjs.org/\n")
+        self.git("add", ".env.example", ".npmrc")
+        self.passes("git commit -m x")
 
-    def test_asks_before_committing_a_staged_key(self):
+    def test_asks_before_committing_real_looking_keys(self):
         cases = {
             "AWS access key": 'aws = "AKIAABCDEFGHIJKLMNOP"\n',
             "private key": "-----BEGIN RSA PRIVATE KEY-----\nabc\n",
             "GitHub token": "t = 'ghp_" + "a" * 36 + "'\n",
-            "hard-coded password": 'password = "hunter2hunter2!"\n',
+            "npm token": "//registry.npmjs.org/:_authToken=npm_" + "b" * 36 + "\n",
+            "hard-coded password": 'password = "Hv9#kq2LmZ7pRw"\n',
         }
         for what, content in cases.items():
             with self.subTest(what=what):
-                with open(os.path.join(self.repo, "c.py"), "w") as f:
-                    f.write(content)
+                self.write("c.py", content)
                 self.git("add", "c.py")
-                self.assertIsNotNone(self.check("git commit -m x"))
+                self.asks("git commit -m x")
                 self.git("reset", "-q")
 
+    def test_placeholder_passwords_pass(self):
+        self.write("tests/conftest.py", 'password = "test-password-123"\napi_key = "your-api-key-here"\nsecret = "changeme-please"\n')
+        self.git("add", "tests/conftest.py")
+        self.passes("git commit -m x")
+
     def test_commit_all_flag_scans_unstaged_changes(self):
-        with open(os.path.join(self.repo, "a.txt"), "w") as f:
-            f.write('key = "AKIAABCDEFGHIJKLMNOP"\n')
-        self.assertIsNotNone(self.check("git commit -am x"))
+        self.write("a.txt", 'key = "AKIAABCDEFGHIJKLMNOP"\n')
+        self.asks("git commit -am x")
 
     def test_clean_commit_passes(self):
-        with open(os.path.join(self.repo, "c.py"), "w") as f:
-            f.write("print('hello')\n")
+        self.write("c.py", "print('hello')\n")
         self.git("add", "c.py")
-        self.assertIsNone(self.check("git commit -m x"))
+        self.passes("git commit -m x")
+
+    # --- remembering 'allow' ---
+    def test_allowed_command_is_not_asked_again_this_session(self):
+        cmd = "git push -f origin main"
+        self.asks(cmd)
+        # Claude Code ran it after the prompt, so the user allowed it:
+        self.hook("jarvis_guard.py", "post", payload=self.tool("Bash", {"command": cmd}, cwd=self.repo))
+        self.passes(cmd)
+        self.asks("git push -f origin develop")               # a different command still asks
+        self.session = "another-session"
+        self.asks(cmd)                                        # a new session asks again
+
+    def test_denied_command_is_asked_again(self):
+        cmd = "git push -f origin main"
+        self.asks(cmd)                                        # denied: it never ran, no post event
+        self.asks(cmd)
 
     def test_counts_catches_and_can_be_turned_off(self):
-        self.check("git push -f")
+        self.asks("git stash clear")
         self.assertEqual(self.stats().get("risky_commands_caught"), 1)
         code, out, _ = self.hook("jarvis_safety.py", env={"JARVIS_SAFETY": "0"},
-                                 payload={"tool_name": "Bash", "cwd": self.repo, "tool_input": {"command": "git push -f"}})
+                                 payload={"tool_name": "Bash", "cwd": self.repo, "tool_input": {"command": "git stash clear"}})
         self.assertIsNone(out)
 
     def test_known_gaps_are_documented_not_hidden(self):
         """The safety net reads the command text. Indirect forms get past it, which is why the
         docs say Claude Code's own permissions are the real boundary. If one of these starts
-        being caught, great: move it to test_asks_before_destructive_commands."""
+        being caught, great: move it to the 'asks' tests."""
         for c in ['bash -c "$(echo cm0gLXJmIH4= | base64 -d)"', "eval \"$CMD\""]:
             with self.subTest(command=c):
-                self.assertIsNone(self.check(c))
+                self.passes(c)
 
 
 class PromptTests(HookTest):

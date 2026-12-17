@@ -191,6 +191,14 @@ def main():
     if EDIT_TOOLS.match(tool):
         state["fails"] = []  # something changed: earlier failures are no longer a loop
     track_verify(state, tool, data.get("tool_input"), ok=True)
+    if tool == "Bash" and state.get("safety_asked"):
+        # The safety net asked about this command and it ran, so the user allowed it:
+        # don't ask about the exact same command in the same folder again this session.
+        from jarvis_safety import approval_key
+        k = approval_key(str((data.get("tool_input") or {}).get("command", "")), data.get("cwd") or os.getcwd())
+        if k in state["safety_asked"]:
+            state["safety_asked"].remove(k)
+            state["safety_ok"] = (state.get("safety_ok", []) + [k])[-50:]
     if state["calls"] % 25 == 1:
         prune()
     msg = None
