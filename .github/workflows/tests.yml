@@ -12,8 +12,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.9", "3.12"]
+        # Newest Python on both systems, plus the oldest we support (3.9, what macOS
+        # ships) on an image that still has it: ubuntu-latest (26.04) dropped 3.9.
+        include:
+          - { os: ubuntu-latest, python: "3.x" }
+          - { os: macos-latest, python: "3.x" }
+          - { os: ubuntu-22.04, python: "3.9" }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

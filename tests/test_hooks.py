@@ -239,9 +239,9 @@ class SafetyTests(HookTest):
         with open(path, "w") as f:
             f.write(text)
 
-    def check(self, command, cwd=None):
-        code, out, _ = self.hook("jarvis_safety.py", payload={"session_id": self.session, "tool_name": "Bash",
-                                                              "cwd": cwd or self.repo, "tool_input": {"command": command}})
+    def check(self, command, cwd=None, env=None):
+        code, out, _ = self.hook("jarvis_safety.py", env=env, payload={"session_id": self.session, "tool_name": "Bash",
+                                                                       "cwd": cwd or self.repo, "tool_input": {"command": command}})
         self.assertEqual(code, 0, "safety hook must never block by exit code")
         if out is None:
             return None
@@ -334,13 +334,21 @@ class SafetyTests(HookTest):
     def test_rm_passes_routine_cleanup(self):
         tmpdir = os.path.realpath(tempfile.gettempdir())
         for c in ("rm -rf node_modules", "rm -rf ./dist build", "rm -rf build/*", "rm -rf src/generated",
-                  "rm -rf /tmp/jarvis-x", f"rm -rf {tmpdir}/x", "rm -rf $TMPDIR/cache",
+                  "rm -rf /tmp/jarvis-x", f"rm -rf {tmpdir}/x",
                   "S=/tmp/scratch; rm -rf $S/g3 $S/h3", "export D=/tmp/x && rm -rf \"$D\"",
                   "rm -rf ~/Library/Developer/Xcode/DerivedData", "rm -rf ~/Library/Developer/Xcode/DerivedData/*",
                   "rm -rf ~/Library/Caches/com.example.app", "rm -rf ~/.cache/pip", "rm a.txt", "rm -r build",
                   "cd /tmp && rm -rf scratch"):
             with self.subTest(command=c):
                 self.passes(c, cwd=self.FAKE_PROJECT)
+
+    def test_rm_tmpdir_depends_on_whether_it_is_set(self):
+        # macOS always sets $TMPDIR; Linux often doesn't, and then `$TMPDIR/cache` is really `/cache`.
+        set_env = {"TMPDIR": os.path.realpath(tempfile.gettempdir())}
+        self.passes("rm -rf $TMPDIR/cache", cwd=self.FAKE_PROJECT, env=set_env)
+        self.passes("rm -rf ${TMPDIR}/cache", cwd=self.FAKE_PROJECT, env=set_env)
+        self.env.pop("TMPDIR", None)
+        self.asks("rm -rf $TMPDIR/cache", cwd=self.FAKE_PROJECT)
 
     # --- sql ---
     def test_sql(self):
