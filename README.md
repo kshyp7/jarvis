@@ -72,6 +72,28 @@ Add Jarvis to the project's shared Claude Code settings (`.claude/settings.json`
 }
 ```
 
+## What runs on your computer
+When you add Jarvis, Claude Code warns that it "may run code without asking". That's shown for every plugin with **hooks**, small scripts Claude Code runs automatically. Here is exactly what Jarvis's hooks do; all of the code is in [`scripts/`](scripts) to read.
+
+| When | Script | What it does |
+|---|---|---|
+| A session starts | `jarvis_session.py` | Creates `~/.claude/jarvis/` (rules, memory, notes) if it's missing. Nothing else. |
+| You send a message | `jarvis_prompt.py` | Reads your message to decide if Jarvis should step in (auto mode). Checks whether the project has a Jarvis brief, by file name and date only. Adds 1 to a local request counter. |
+| Before any tool runs | `jarvis_guard.py pre` | Blocks a call only if that exact call already failed 4 times with nothing changed. |
+| Before a shell command | `jarvis_safety.py` | Reads the command. For risky ones, Claude Code shows you a prompt; you decide. Before a `git commit` it runs read-only `git diff` / `git ls-files` in your project to look for secrets. |
+| After a tool runs | `jarvis_guard.py post` / `fail` | Records a short fingerprint (hash) of the call, the file name if code was edited, and whether a test ran. Every few calls it reads the token counts in Claude Code's own session log for token alerts. |
+| Claude finishes a reply | `jarvis_verify.py` | If code was edited and nothing was tested, sends Claude back once to check. |
+
+**What it never does**
+- **No internet.** No script opens a network connection, and `plugin.json` declares no network hosts. Nothing is sent anywhere; feedback is posted only if you say yes.
+- **Doesn't change your project.** The hooks write only to `~/.claude/jarvis/`. Project files (like `.claude/jarvis-project.md`) are written by Claude, after you say yes, and go through your normal permission prompts.
+- **Nothing extra to install.** Python's standard library only. The one outside program it runs is read-only `git`.
+- **Never approves anything.** The hooks can warn, ask you, or stop a looping call. They can't give Claude more permissions than you did.
+
+**What it stores** (all in `~/.claude/jarvis/`): rules and memory Jarvis learned, notes for each specialist, `stats.json` (counts only), `mode`, and `guard/` (per-session fingerprints, deleted after 3 days). Delete the folder any time for a clean slate.
+
+**Cost:** each hook takes a few hundredths of a second. If Python isn't installed, the hooks quietly do nothing. Turn any part off with the [settings](#settings-optional-environment-variables) below, or disable the plugin from `/plugin`.
+
 ## What you get
 - **Steps in when it helps (auto mode).** You don't have to say its name. When a message is real project work (a fix, a feature, testing, a review, a deploy, a client email, an estimate or a document), Jarvis quietly handles it with its full loop. Quick questions, short replies and chat get plain Claude Code. Prefer to call it yourself? `jarvis mode named` (or `/jarvis:mode named`) makes it step in only when you start with "jarvis".
 - **Slash commands.** Type `/jarvis` to see everything it can do, no phrases to remember.

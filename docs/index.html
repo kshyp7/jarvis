@@ -223,6 +223,18 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;height:64px}
 @media(max-width:560px){.tbl td:first-child{white-space:normal;word-break:break-all}.tbl td{display:block;padding:2px 0}.tbl tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.tbl td{border:0}}
 code{overflow-wrap:anywhere}
 
+/* trust */
+.hooks{display:grid;gap:10px}
+.hook{display:grid;grid-template-columns:170px 1fr;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;align-items:start}
+.hook .w{font:600 13px var(--mono);color:var(--orange)}
+.hook .w small{display:block;color:var(--dim);font-weight:400;margin-top:4px;font-size:11.5px}
+.hook p{margin:0;color:var(--mute);font-size:14.5px}
+@media(max-width:620px){.hook{grid-template-columns:1fr;gap:6px}}
+.never{list-style:none;padding:0;margin:22px 0}
+.never li{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:0 0 16px;color:var(--mute)}
+.never li b{color:var(--ink);display:block}
+.never .x{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--green);font-weight:800}
+
 /* faq */
 details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-bottom:12px}
 summary{cursor:pointer;list-style:none;padding:18px 30px 18px 0;font-weight:700;position:relative}
@@ -256,7 +268,7 @@ footer a:hover{color:var(--ink)}
 <div class="wrap">
 <a class="brand" href="#top"><img src="icon.png" alt="">Jarvis</a>
 <div class="links" id="links">
-<a href="#how">How it works</a><a href="#auto">Auto mode</a><a href="#team">Team</a><a href="#checks">Checks</a><a href="#tokens">Tokens</a><a href="#commands">Commands</a><a href="#install">Install</a><a href="#faq">FAQ</a>
+<a href="#how">How it works</a><a href="#auto">Auto mode</a><a href="#team">Team</a><a href="#checks">Checks</a><a href="#tokens">Tokens</a><a href="#commands">Commands</a><a href="#install">Install</a><a href="#trust">Trust</a><a href="#faq">FAQ</a>
 </div>
 <a class="btn ghost sm gh" href="https://github.com/kshyp7/jarvis">★ GitHub</a>
 <button class="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
@@ -572,8 +584,34 @@ footer a:hover{color:var(--ink)}
 </div>
 </section>
 
+<!-- TRUST -->
+<section class="alt" id="trust">
+<div class="wrap two">
+<div class="rv">
+<div class="eyebrow">What runs on your computer</div>
+<h2>"May run code without asking." Here's exactly what.</h2>
+<p class="lead">Claude Code shows that warning for every plugin with <b>hooks</b>: small scripts it runs automatically. They power Jarvis's checks. Every line is open to read in <a href="https://github.com/kshyp7/jarvis/tree/main/scripts">scripts/</a>.</p>
+<ul class="never">
+<li><span class="x">✓</span><div><b>No internet</b>No script opens a network connection, and the plugin declares no network hosts. Nothing is sent anywhere; feedback is posted only if you say yes.</div></li>
+<li><span class="x">✓</span><div><b>Doesn't change your project</b>Hooks write only to <code>~/.claude/jarvis/</code>. Project files are written by Claude after you say yes, through your normal permission prompts.</div></li>
+<li><span class="x">✓</span><div><b>Nothing extra to install</b>Python's standard library only. The one outside program it runs is read-only <code>git</code>.</div></li>
+<li><span class="x">✓</span><div><b>Never approves anything</b>Hooks can warn, ask you, or stop a looping call. They can't give Claude more permissions than you did.</div></li>
+</ul>
+<p class="small">Stored in <code>~/.claude/jarvis/</code>: learned rules and memory, notes per specialist, <code>stats.json</code> (counts only), <code>mode</code>, and per-session fingerprints in <code>guard/</code>, deleted after 3 days. Each hook takes a few hundredths of a second; without Python they quietly do nothing.</p>
+</div>
+<div class="hooks rv">
+<div class="hook"><div class="w">Session starts<small>jarvis_session.py</small></div><p>Creates <code>~/.claude/jarvis/</code> if it's missing. Nothing else.</p></div>
+<div class="hook"><div class="w">You send a message<small>jarvis_prompt.py</small></div><p>Reads your message to decide if Jarvis should step in. Checks whether the project has a Jarvis brief, by file name and date only. Adds 1 to a local request counter.</p></div>
+<div class="hook"><div class="w">Before any tool<small>jarvis_guard.py</small></div><p>Stops a call only if that exact call already failed 4 times with nothing changed.</p></div>
+<div class="hook"><div class="w">Before a shell command<small>jarvis_safety.py</small></div><p>Reads the command; for risky ones, you get a prompt and decide. Before a <code>git commit</code>, runs read-only <code>git diff</code> in your project to look for secrets.</p></div>
+<div class="hook"><div class="w">After a tool<small>jarvis_guard.py</small></div><p>Records a short hash of the call, the file name if code was edited, and whether a test ran. Every few calls, reads token counts from Claude Code's own session log.</p></div>
+<div class="hook"><div class="w">Claude finishes<small>jarvis_verify.py</small></div><p>If code changed and nothing was tested, sends Claude back once to check.</p></div>
+</div>
+</div>
+</section>
+
 <!-- FEEDBACK -->
-<section class="alt" id="feedback">
+<section id="feedback">
 <div class="wrap">
 <div class="band-cta rv">
 <div>
@@ -595,7 +633,7 @@ footer a:hover{color:var(--ink)}
 </section>
 
 <!-- FAQ -->
-<section id="faq">
+<section class="alt" id="faq">
 <div class="wrap two">
 <div class="rv">
 <div class="eyebrow">Honest answers</div>
@@ -607,7 +645,8 @@ footer a:hover{color:var(--ink)}
 <details><summary>Will it run risky things without asking?</summary><p>It asks before force-pushing, deleting data, deploying to production, or sending or publishing anything, and it never commits secrets. The safety net backs this up with a real prompt, but it catches common patterns, not every possible risky command.</p></details>
 <details><summary>Does it work outside Claude Code?</summary><p>No. Jarvis is built on Claude Code's skills, subagents and hooks. It does know ChatGPT, Gemini, Cursor and Copilot well, and can compare them or coach you on prompts and token costs, saying when its information might be out of date.</p></details>
 <details><summary>What does it cost in tokens?</summary><p>Its description adds a few hundred tokens to a session. In auto mode, each message of four or more words also carries a note of about 90 tokens; <code>jarvis mode named</code> removes it. Small tasks never start agents.</p></details>
-<details><summary>Does it send my data anywhere?</summary><p>No. Its stats and memory live in <code>~/.claude/jarvis/</code> on your machine. Feedback is drafted locally and posted only if you say yes.</p></details>
+<details><summary>Does it send my data anywhere?</summary><p>No. Its stats and memory live in <code>~/.claude/jarvis/</code> on your machine, and no script opens a network connection. Feedback is drafted locally and posted only if you say yes. See <a href="#trust">what runs on your computer</a>.</p></details>
+<details><summary>Why does Claude Code warn me when I add it?</summary><p>Claude Code shows "may run code without asking" for every plugin with hooks. Jarvis's hooks are what power its checks: the loop guard, the safety net and the test check. <a href="#trust">Here's exactly what each one does.</a></p></details>
 <details><summary>Windows?</summary><p>macOS and Linux work out of the box. On native Windows the checks need Git Bash (which Claude Code uses) and a real Python install; the Microsoft Store "python" shortcut is skipped. WSL works too.</p></details>
 <details><summary>How do I turn parts off?</summary><p>Environment variables: <code>JARVIS_MODE=named</code>, <code>JARVIS_VERIFY_CHECK=0</code>, <code>JARVIS_SAFETY=0</code>, <code>JARVIS_GUARD_OFF=1</code>, <code>JARVIS_AUTO_SETUP=0</code>, <code>JARVIS_FEEDBACK_NUDGE=0</code>. Or disable the plugin from <code>/plugin</code>.</p></details>
 </div>
