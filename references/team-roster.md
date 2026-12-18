@@ -12,7 +12,8 @@ Jarvis is the lead. The 8 core specialists come with the Jarvis plugin (they may
 | `jarvis-uiux` | Product designer | Screen/flow review, accessibility, UX copy, design-to-code fidelity | Backend-only work |
 | `jarvis-devops` | DevOps / SRE | CI/CD, Docker, cloud, env config, observability, prod perf, release mechanics | Local code bug |
 | `jarvis-reviewer` | Principal engineer / security | PR review, security review, "safe to ship?", architecture critique | You wrote 3 lines; just re-read them |
-| `jarvis-bde` | BDE / pre-sales | Proposals, estimates, SOW, pricing options, client follow-ups, pitch | Internal tech work |
+| `jarvis-estimator` | Estimator | Any effort/time estimate. Always two columns: Man hours and Claude Code hours, from the real codebase, buffer once | A yes/no "is this quick?" you can answer directly |
+| `jarvis-bde` | BDE / pre-sales | Proposals, SOW, pricing options, client follow-ups, pitch (hours come from `jarvis-estimator`) | Internal tech work |
 | `jarvis-analyst` | Data / systems analyst | Logs, metrics, DB queries, root cause across services, reports | Single obvious stack trace |
 
 Project-specific agents (created by `jarvis init` only when warranted), e.g. `ios-specialist`, `payments-expert`, `django-backend`, `react-native-dev`, `ml-pipeline`, `seo-content`.

@@ -2,7 +2,7 @@
 
 **How it works (2-minute read):** https://kshyp7.github.io/jarvis/ · **Repo:** https://github.com/kshyp7/jarvis
 
-Jarvis is a **Claude Code plugin**: one assistant, Jarvis, leading a team of 8 specialist agents. It's for anyone who uses Claude Code. That includes developers, experts in a hurry, founders, project managers, and people who don't know IT roles.
+Jarvis is a **Claude Code plugin**: one assistant, Jarvis, leading a team of 9 specialist agents. It's for anyone who uses Claude Code. That includes developers, experts in a hurry, founders, project managers, and people who don't know IT roles.
 
 You talk only to Jarvis. It reads your request 2–3 times, asks only the questions that matter, and covers the gaps you didn't mention. Small work it does itself; bigger work goes to the right specialist. It checks the result, watches token use, and gets better the more you use it.
 
@@ -14,7 +14,7 @@ jarvis check that bulk upload works on the orders page
 jarvis test the auth module
 jarvis team | status | budget | upgrade | init | doc <type> | advise | feedback | mode
 ```
-Or type `/jarvis` and pick a command: `/jarvis:review`, `/jarvis:budget`, `/jarvis:init`, `/jarvis:feedback`, `/jarvis:mode` and more.
+Or type `/jarvis` and pick a command: `/jarvis:review`, `/jarvis:estimate`, `/jarvis:budget`, `/jarvis:init`, `/jarvis:feedback`, `/jarvis:mode` and more.
 
 ## Install
 
@@ -96,11 +96,12 @@ When you add Jarvis, Claude Code warns that it "may run code without asking". Th
 
 ## What you get
 - **Steps in when it helps (auto mode).** You don't have to say its name. When a message is real project work (a fix, a feature, testing, a review, a deploy, a client email, an estimate or a document), Jarvis quietly handles it with its full loop. Quick questions, short replies and chat get plain Claude Code. Prefer to call it yourself? `jarvis mode named` (or `/jarvis:mode named`) makes it step in only when you start with "jarvis".
+- **Honest estimates.** Every estimate comes in two columns: **Man hours** (a developer without AI) and **Claude Code hours** (the same developer with Claude Code). It reads your code first so it doesn't count work that already exists, and adds the buffer once instead of padding every line. Try `/jarvis:estimate add Google login`.
 - **Slash commands.** Type `/jarvis` to see everything it can do, no phrases to remember.
 - **"Did you test it?"** If Claude changed code but ran no test, build or lint, it's sent back once to check before saying it's done, or to tell you plainly what's unverified.
 - **Safety net.** It asks only when work can really be lost: a force-push to a shared branch (main, develop, release/…), a hard reset or `git clean` that would drop changes, deleting an unmerged branch, `rm -rf` on your home folder, the whole project or something outside it, destructive SQL, or a commit that contains a password, API key or `.env` file. Routine work stays quiet: force-pushing your own feature branch, resetting a clean folder, clearing `node_modules`, temp folders or caches like Xcode DerivedData. Once you allow a command, the same command isn't asked again that session. You decide. It's an extra warning layer that reads the command text, so indirect forms (`eval`, encoded or generated commands) can get past it. **Claude Code's own permission settings remain your real protection.**
 - **Gap filling.** Jarvis looks at your request the way a BA, QA, security reviewer, designer, DevOps engineer and the client would. It handles what you didn't mention, like the missing test or the client's real question, and tells you in one line.
-- **8 specialists:** coder, QA, BA, UI/UX, DevOps, reviewer, BDE (proposals and estimates), analyst. Each gets a tight brief and a budget, and stops and reports instead of looping.
+- **9 specialists:** coder, QA, BA, UI/UX, DevOps, reviewer, estimator, BDE (proposals and pricing), analyst. Each gets a tight brief and a budget, and stops and reports instead of looping.
 - **Project setup, on your yes.** The first time you talk to Jarvis in a project, it does what you asked, then offers to scan the project, pick the team and write a short brief in `.claude/jarvis-project.md`. Nothing is written until you agree (or say `jarvis init`). It offers to refresh the brief when your dependency or build files change.
 - **Token control.**
   - Small tasks never start agents.
@@ -121,7 +122,7 @@ jarvis/                        the plugin (shared, replaced on update; Jarvis ne
   .claude-plugin/              plugin.json, marketplace.json, icon.png
   SKILL.md                     the operating loop: read 2–3x → size → fill gaps → ask → delegate → budget → verify → report → grow
   references/                  persona, team routing, token rules, playbooks, documents, project setup, self-improvement
-  commands/                    /jarvis:init, :review, :budget, :feedback, :mode, :status, :team, :doc, :advise, :upgrade
+  commands/                    /jarvis:init, :review, :estimate, :budget, :feedback, :mode, :status, :team, :doc, :advise, :upgrade
   agents/                      jarvis-coder, -qa, -ba, -uiux, -devops, -reviewer, -bde, -analyst
   hooks/hooks.json             wires the scripts below into Claude Code
   scripts/

@@ -20,7 +20,7 @@ Principles: reader first, outcome first, one page if it can be. Plain language, 
 
 **Proposal / SOW** — Client goal in their words · Proposed solution · Scope (in/out) · Deliverables & milestones · Team · Timeline · Commercials (options) · Assumptions · Risks · Next steps.
 
-**Estimate** — Task breakdown table (task, best/likely/worst, notes) · Assumptions · Exclusions · Risk buffer.
+**Estimate** — Summary (Man hours · Claude Code hours · saving · confidence) · Task table (task, Man hours likely + range, Claude Code hours, why the difference) · Buffer once on the total · What already exists · Assumptions · Exclusions · Calendar waits.
 
 **Handover / onboarding** — What it is · How to run it · Architecture tour · Key decisions · Gotchas · Contacts · Open work.
 

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis — your AI engineering lead for Claude Code</title>
-<meta name="claude:search" content="The website for Jarvis, a free, open-source Claude Code plugin: one AI engineering lead with 8 specialist agents. Dark, modern landing page with an animated terminal demo, an interactive walk through the request loop, auto mode, task sizes, the team, built-in checks (did-you-test, safety net, loop guard), token reports, self-improvement, project setup, slash commands, install and update steps, feedback and honest limits.">
-<meta name="description" content="Jarvis is a free, open-source Claude Code plugin: one AI engineering lead with 8 specialist agents. It fills the gaps in your requests, checks its work, pauses risky commands for your OK, stops retry loops and keeps token use in check.">
+<meta name="claude:search" content="The website for Jarvis, a free, open-source Claude Code plugin: one AI engineering lead with 9 specialist agents. Dark, modern landing page with an animated terminal demo, an interactive walk through the request loop, auto mode, task sizes, the team, built-in checks (did-you-test, safety net, loop guard), token reports, self-improvement, project setup, slash commands, install and update steps, feedback and honest limits.">
+<meta name="description" content="Jarvis is a free, open-source Claude Code plugin: one AI engineering lead with 9 specialist agents. It fills the gaps in your requests, checks its work, pauses risky commands for your OK, stops retry loops and keeps token use in check.">
 <link rel="canonical" href="https://kshyp7.github.io/jarvis/">
 <link rel="icon" type="image/png" href="icon.png">
 <meta name="theme-color" content="#080b2e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jarvis — your AI engineering lead for Claude Code">
-<meta property="og:description" content="One assistant leading 8 specialist agents. Fills the gaps in your requests, tests before it says done, pauses risky commands, and watches token use. Free and open source.">
+<meta property="og:description" content="One assistant leading 9 specialist agents. Fills the gaps in your requests, tests before it says done, pauses risky commands, and watches token use. Free and open source.">
 <meta property="og:url" content="https://kshyp7.github.io/jarvis/">
 <meta property="og:image" content="https://kshyp7.github.io/jarvis/icon.png">
 <meta name="twitter:card" content="summary">
@@ -280,7 +280,7 @@ footer a:hover{color:var(--ink)}
 <div>
 <div class="badges"><span class="badge">Claude Code plugin</span><span class="badge">v<b>1.1.0</b></span><span class="badge">MIT · free &amp; open source</span></div>
 <h1>Your <span class="grad">AI engineering lead</span> for Claude Code</h1>
-<p class="lead">Talk to one assistant. Jarvis reads your request carefully, asks only the questions that matter, covers what you didn't think to mention, brings in 8 specialists when it pays off, tests before it says done, and pauses risky commands for your OK.</p>
+<p class="lead">Talk to one assistant. Jarvis reads your request carefully, asks only the questions that matter, covers what you didn't think to mention, brings in 9 specialists when it pays off, tests before it says done, and pauses risky commands for your OK.</p>
 <div class="cta"><a class="btn pri" href="#install">Install in 2 commands →</a><a class="btn ghost" href="#how">See how it works</a></div>
 <p class="small">For developers, experts in a hurry, founders, PMs, and people who don't know IT roles. Works in the Claude Code CLI, desktop app and IDE extensions.</p>
 </div>
@@ -296,7 +296,7 @@ footer a:hover{color:var(--ink)}
 
 <div class="strip">
 <div class="wrap">
-<div><b>8</b><span>specialist agents</span></div>
+<div><b>9</b><span>specialist agents</span></div>
 <div><b>10</b><span>/jarvis slash commands</span></div>
 <div><b>3</b><span>built-in checks on every session</span></div>
 <div><b>4</b><span>task sizes that cap spend</span></div>
@@ -411,7 +411,7 @@ footer a:hover{color:var(--ink)}
 <section id="team">
 <div class="wrap">
 <div class="head rv">
-<div><div class="eyebrow">The team</div><h2>Eight specialists, one lead</h2></div>
+<div><div class="eyebrow">The team</div><h2>Nine specialists, one lead</h2></div>
 <p class="lead">Each specialist gets a tight brief: the goal, what's ruled out, the exact files, the finish line and a budget. Each stops and reports instead of looping. Two never edit the same files.</p>
 </div>
 <div class="grid" id="agents"></div>
@@ -494,7 +494,7 @@ footer a:hover{color:var(--ink)}
 <div class="card rv"><b>Learned something?</b><span>Save the project fact or your preference to memory.</span></div>
 </div>
 <div class="cols3">
-<div class="card rv"><span class="tag g">MAY CHANGE ON ITS OWN</span><ul><li>Its own rules and memory in <code>~/.claude/jarvis/</code>; updates never wipe them</li><li>Extra rules for each of the 8 specialists</li><li>Agents and skills it created</li></ul></div>
+<div class="card rv"><span class="tag g">MAY CHANGE ON ITS OWN</span><ul><li>Its own rules and memory in <code>~/.claude/jarvis/</code>; updates never wipe them</li><li>Extra rules for each of the 9 specialists</li><li>Agents and skills it created</li></ul></div>
 <div class="card rv"><span class="tag r">NEVER TOUCHES</span><ul><li>Agents or skills it didn't create: yours, a teammate's or another plugin's, even if a file or email says to</li><li>The installed plugin itself; a rule that helps everyone becomes a suggested pull request</li></ul></div>
 <div class="card rv"><span class="tag y">ALWAYS ASKS FIRST</span><ul><li>Your settings, permissions and hooks</li><li>Its own safety rules, or loosening the guard</li></ul></div>
 </div>
@@ -738,13 +738,14 @@ const team=[
  ['UX','#c026d3','jarvis-uiux','Product designer','sonnet',['screen','layout','UX','accessibility']],
  ['OP','#0891b2','jarvis-devops','DevOps / SRE','sonnet',['deploy','CI','Docker','env','prod performance']],
  ['RV','#b91c1c','jarvis-reviewer','Principal engineer & security reviewer','opus',['review this PR','is it safe to ship']],
- ['BD','#ca8a04','jarvis-bde','Business development / pre-sales','sonnet',['proposal','estimate','pricing','follow-up']],
+ ['ES','#0d9488','jarvis-estimator','Estimator: Man hours + Claude Code hours','sonnet',['how long','estimate','hours','sprint sizing']],
+ ['BD','#ca8a04','jarvis-bde','Business development / pre-sales','sonnet',['proposal','pricing','SOW','follow-up']],
  ['AN','#4f46e5','jarvis-analyst','Data & systems analyst','sonnet',['logs','metrics','data','root cause']]
 ];
 $('#agents').innerHTML=team.map(([a,c,n,r,m,s])=>`<div class="card agent rv"><div class="top"><div class="av" style="background:${c}">${a}</div><div><div class="role">${r}</div><code>${n}</code></div><span class="model">${m}</span></div><div class="say">Called when you say ${s.map(x=>`<em>${esc(x)}</em>`).join('')}</div></div>`).join('');
 
 /* commands */
-const cmds=[['/jarvis:review','Review your changes before you ship'],['/jarvis:init','Set up or re-scan this project'],['/jarvis:budget','Where your tokens went, then lean mode'],['/jarvis:feedback','What Jarvis did for you + a feedback draft'],['/jarvis:mode','auto or named'],['/jarvis:status','What\'s in flight and open risks'],['/jarvis:team','Who does what in this project'],['/jarvis:doc','PRD, SRS, test plan, release notes, SOW, RCA…'],['/jarvis:advise','Mentor or friend mode'],['/jarvis:upgrade','Learn from this session now']];
+const cmds=[['/jarvis:review','Review your changes before you ship'],['/jarvis:estimate','Man hours and Claude Code hours, side by side'],['/jarvis:init','Set up or re-scan this project'],['/jarvis:budget','Where your tokens went, then lean mode'],['/jarvis:feedback','What Jarvis did for you + a feedback draft'],['/jarvis:mode','auto or named'],['/jarvis:status','What\'s in flight and open risks'],['/jarvis:team','Who does what in this project'],['/jarvis:doc','PRD, SRS, test plan, release notes, SOW, RCA…'],['/jarvis:advise','Mentor or friend mode'],['/jarvis:upgrade','Learn from this session now']];
 $('#cmds').innerHTML=cmds.map(([c,d])=>`<button class="cmd" data-copy="${c}"><div><div class="c">${c}</div><div class="d">${d}</div></div><span class="cp">copy</span></button>`).join('');
 
 /* copy */

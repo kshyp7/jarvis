@@ -569,6 +569,45 @@ class PackagingTests(unittest.TestCase):
                 tools = {t.strip() for t in fields["tools"].split(",")}
                 self.assertFalse(tools & {"Bash", "Edit", "Write", "NotebookEdit"}, "reviewer must not be able to change anything")
 
+    def test_estimator_always_gives_both_numbers_and_is_read_only(self):
+        with open(os.path.join(ROOT, "agents", "jarvis-estimator.md")) as f:
+            text = f.read()
+        tools = {t.strip() for t in re.search(r"^tools: (.+)$", text, re.M).group(1).split(",")}
+        self.assertFalse(tools & {"Bash", "Edit", "Write", "NotebookEdit"}, "estimator must be read-only")
+        for must in ("Man hours", "Claude Code hours", "Never give only one column", "Buffer once"):
+            self.assertIn(must, text)
+        with open(os.path.join(ROOT, "commands", "estimate.md")) as f:
+            self.assertIn("jarvis-estimator", f.read())
+        with open(os.path.join(ROOT, "SKILL.md")) as f:
+            self.assertIn("`jarvis-estimator`", f.read(), "estimates must be routed to the estimator")
+
+    def test_agent_count_is_the_same_everywhere(self):
+        n = len([a for a in os.listdir(os.path.join(ROOT, "agents")) if a.endswith(".md")])
+        words = {8: "Eight", 9: "Nine", 10: "Ten"}
+        for rel in ("README.md", "SKILL.md", ".claude-plugin/plugin.json", "docs/index.html"):
+            with open(os.path.join(ROOT, rel)) as f:
+                text = f.read()
+            # Team-size claims only ("9 specialist agents", "the 9 specialists", the site's stat),
+            # not task sizes like "1–2 specialist agents" or "up to 2 specialists".
+            claims = re.findall(r"(?<![\d\u2013-])\b(\d+)(?:</b><span>| )specialist agents", text)
+            claims += re.findall(r"\b(?:of the|the) (\d+) specialists\b|\*\*(\d+) specialists", text)
+            for c in claims:
+                c = c if isinstance(c, str) else next(x for x in c if x)
+                self.assertEqual(int(c), n, f"{rel} claims {c} specialists but there are {n} agents")
+            for k, w in words.items():
+                if k != n:
+                    self.assertNotIn(f"{w} specialists", text, rel)
+
+    def test_agent_descriptions_are_valid_yaml(self):
+        # An unquoted ": " inside a description breaks strict YAML parsers.
+        for name in os.listdir(os.path.join(ROOT, "agents")):
+            with open(os.path.join(ROOT, "agents", name)) as f:
+                head = f.read().split("---")[1]
+            desc = re.search(r"^description: (.+)$", head, re.M).group(1)
+            if ": " in desc or desc.startswith(("'", '"', "[", "{")):
+                self.assertTrue(desc.startswith('"') and desc.endswith('"'), f"{name}: quote the description")
+                json.loads(desc)
+
     def test_commands_have_quoted_descriptions(self):
         for name in os.listdir(os.path.join(ROOT, "commands")):
             with open(os.path.join(ROOT, "commands", name)) as f:

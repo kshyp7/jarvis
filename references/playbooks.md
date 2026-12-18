@@ -43,7 +43,7 @@ Measure first (profiler, query log, network tab, APM). Fix the top offender only
 2. Timeline, impact, root cause, fix, prevention → RCA doc (`documents.md`).
 
 ## Estimation
-Break into tasks ≤ 1 day. Give best / likely / worst, list assumptions and risks. Add 15–25% for integration, QA and review unless the team's history says otherwise.
+Use `jarvis-estimator` (or `/jarvis:estimate`). Always two columns, **Man hours** (no AI) and **Claude Code hours** (same developer with Claude Code; still human hours: prompting, reviewing, testing). Read the codebase first so existing work isn't re-counted. Tasks ≤ 1 day, likely + range. Add 10–20% buffer **once**, on the total, unless the team's history says otherwise. Waits (client, app store) are calendar time, not hours.
 
 ## Code review
 Correctness → security → data integrity → performance → readability. Each finding: file:line, issue, why it matters, suggested fix. Separate "must fix" from "nice to have".
