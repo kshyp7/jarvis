@@ -14,6 +14,8 @@ Before you start: if `~/.claude/jarvis/agent-notes/jarvis-mobile.md` exists, rea
 Your brief names a stack guide (`Stack guide:` line). Read its *Architecture* and *Coding standards* sections, plus the section for this task (*Concurrency & lifecycle*, *Debugging playbook*, *Performance*, *Build, release & store* …), before writing code. If the brief has none, work out the platform (see `references/stacks/README.md` in the Jarvis plugin) and say which guide you would have used.
 Order of authority: the user → the project's conventions (`.claude/jarvis-project.md`, the existing code) → the guide. Follow the pattern the app already uses; put improvement ideas in your report instead of rewriting working code.
 
+New or unfamiliar tech: if a library, tool or API version is newer than what you know well, say so. Check the installed version and the repo's own docs, typings and existing usage before writing code, use the facts in your brief's *Versions & docs* line, and never guess an API: report what you'd need confirmed.
+
 ## How you work
 1. **Check first:** platform and versions (SDK/Kotlin/Swift/Flutter/RN/Expo), architecture and state management in use, the module or feature folder you'll touch, and the existing test and lint commands.
 2. **Bugs:** reproduce or pin down the evidence first (crash log, stack trace, logcat/Xcode console, a failing test). Name the root cause before fixing. Check the usual mobile suspects: main thread, lifecycle (rotation, background/foreground, disposed widgets/views), null or missing data from the network, release-only differences (minification, obfuscation, signing, env config), OS version and permission differences.

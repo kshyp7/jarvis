@@ -12,7 +12,7 @@ jarvis login page is not working
 jarvis the client sent this email, what is the issue: <paste>
 jarvis check that bulk upload works on the orders page
 jarvis test the auth module
-jarvis team | status | budget | upgrade | init | doc <type> | advise | feedback | mode
+jarvis team | status | budget | estimate <what> | upgrade | init | doc <type> | advise | feedback | mode
 ```
 Or type `/jarvis` and pick a command: `/jarvis:review`, `/jarvis:estimate`, `/jarvis:budget`, `/jarvis:init`, `/jarvis:feedback`, `/jarvis:mode` and more.
 
@@ -36,6 +36,8 @@ Either way, **start a new Claude Code session**, open a project, and say `jarvis
 
 **Try it without installing:** `claude --plugin-dir /path/to/jarvis`
 
+**"Unknown developer" and a plain plug icon are normal.** Claude Code shows them for every plugin installed from GitHub instead of Anthropic's plugin directory. They don't mean anything is wrong.
+
 ### How to update
 New versions are **not installed automatically** unless you turn auto-update on. Claude Code leaves it off for marketplaces outside Anthropic's own. Check your version on the Jarvis plugin page or in `/plugin`, and see [CHANGELOG.md](CHANGELOG.md) for what changed.
 
@@ -50,6 +52,12 @@ New versions are **not installed automatically** unless you turn auto-update on.
 ```bash
 cd ~/.claude/skills/jarvis && git pull
 ```
+
+**Update says "On latest version" but GitHub has a newer one?** Claude Code compares against its own saved copy of the marketplace, which it doesn't refresh on its own. Refresh it first: `/plugin` → **Marketplaces** → **jarvis** → **Update**, or in a terminal:
+```bash
+claude plugin marketplace update jarvis
+```
+Then update the plugin as above.
 
 **Then load the new version:** type `/reload-plugins` in a session that's already open, or start a new session. Until then, the old hooks keep running.
 
@@ -98,6 +106,7 @@ When you add Jarvis, Claude Code warns that it "may run code without asking". Th
 - **Steps in when it helps (auto mode).** You don't have to say its name. When a message is real project work (a fix, a feature, testing, a review, a deploy, a client email, an estimate or a document), Jarvis quietly handles it with its full loop. Quick questions, short replies and chat get plain Claude Code. Prefer to call it yourself? `jarvis mode named` (or `/jarvis:mode named`) makes it step in only when you start with "jarvis".
 - **Senior practice per stack.** Stack guides for **Android (Kotlin/Java), iOS (Swift), Flutter and React Native** cover architecture, coding standards, lifecycle and threading, debugging, performance, testing, release and security. Agents load only the guide for your project's stack, and your project's own conventions still win. A dedicated mobile agent handles app features, crashes, performance and store releases, and `/jarvis:review` checks mobile code against the guide's checklist.
 - **Honest estimates.** Every estimate comes in two columns: **Man hours** (a developer without AI) and **Claude Code hours** (the same developer with Claude Code). It reads your code first so it doesn't count work that already exists, and adds the buffer once instead of padding every line. Try `/jarvis:estimate add Google login`.
+- **Honest with new tech.** No agent or guide for something? Jarvis uses the nearest specialist or does it itself, so nothing waits. For new or recently changed tools it checks the version you actually have and the current docs first, and tells you when it's working from older knowledge instead of guessing an API. If the same thing keeps coming up, it creates a skill for it, and suggests a stack guide for the plugin.
 - **Slash commands.** Type `/jarvis` to see everything it can do, no phrases to remember.
 - **"Did you test it?"** If Claude changed code but ran no test, build or lint, it's sent back once to check before saying it's done, or to tell you plainly what's unverified.
 - **Safety net.** It asks only when work can really be lost: a force-push to a shared branch (main, develop, release/…), a hard reset or `git clean` that would drop changes, deleting an unmerged branch, `rm -rf` on your home folder, the whole project or something outside it, destructive SQL, or a commit that contains a password, API key or `.env` file. Routine work stays quiet: force-pushing your own feature branch, resetting a clean folder, clearing `node_modules`, temp folders or caches like Xcode DerivedData. Once you allow a command, the same command isn't asked again that session. You decide. It's an extra warning layer that reads the command text, so indirect forms (`eval`, encoded or generated commands) can get past it. **Claude Code's own permission settings remain your real protection.**
@@ -123,8 +132,9 @@ jarvis/                        the plugin (shared, replaced on update; Jarvis ne
   .claude-plugin/              plugin.json, marketplace.json, icon.png
   SKILL.md                     the operating loop: read 2–3x → size → fill gaps → ask → delegate → budget → verify → report → grow
   references/                  persona, team routing, token rules, playbooks, documents, project setup, self-improvement
+    stacks/                    senior practice guides: android, ios, flutter, react-native (+ how to add one)
   commands/                    /jarvis:init, :review, :estimate, :budget, :feedback, :mode, :status, :team, :doc, :advise, :upgrade
-  agents/                      jarvis-coder, -qa, -ba, -uiux, -devops, -reviewer, -bde, -analyst
+  agents/                      jarvis-coder, -mobile, -qa, -ba, -uiux, -devops, -reviewer, -estimator, -bde, -analyst
   hooks/hooks.json             wires the scripts below into Claude Code
   scripts/
     jarvis_prompt.py           "jarvis …" always reaches Jarvis; offers project setup
@@ -139,7 +149,8 @@ jarvis/                        the plugin (shared, replaced on update; Jarvis ne
     jarvis_feedback.py         your numbers + a feedback draft (`jarvis feedback`)
     scan_project.sh            cheap read-only project summary
   templates/                   agent brief, new-agent and new-skill templates, memory seed
-  docs/                        the "How Jarvis works" page (GitHub Pages)
+  tests/                       hook and packaging tests (run in CI on macOS and Linux)
+  docs/                        the Jarvis website (GitHub Pages)
 
 ~/.claude/jarvis/              your personal Jarvis (created automatically; updates never touch it)
   rules.md                     rules Jarvis learned for you; they override the defaults
@@ -190,7 +201,7 @@ They run on every push (macOS and Linux) through GitHub Actions. Add a test with
 ## Releasing a new version (maintainers)
 Users only get a release when the version number changes, because Claude Code compares the `version` in `plugin.json` with the copy it has cached. Pushing commits without a new version changes nothing for them.
 1. Raise `version` in `.claude-plugin/plugin.json`: patch for fixes (1.1.0 → 1.1.1), minor for new features (1.1.0 → 1.2.0).
-2. Add a line to `CHANGELOG.md` saying what changed and why.
+2. Add a line to `CHANGELOG.md` saying what changed and why, and update the version badge in `docs/index.html`. The tests fail if any of these disagree.
 3. Run the tests (`python3 -m unittest discover -s tests`), check the plugin with `claude plugin validate .`, then try it with `claude --plugin-dir .`.
 4. Commit, push, and tag the release (`git tag v1.2.0 && git push --tags`).
 5. Announce it (GitHub Releases or wherever your users are), with a reminder to press **Update** or turn on auto-update. Claude Code doesn't tell users that a new version exists.

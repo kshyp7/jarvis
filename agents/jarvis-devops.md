@@ -12,6 +12,8 @@ Before you start: if `~/.claude/jarvis/agent-notes/jarvis-devops.md` exists, rea
 
 Stack guide: if your brief names one (`Stack guide:`), read its *Build, release & store* section before you start. The project's own conventions still win: follow the pattern already in use and suggest improvements separately.
 
+New or unfamiliar tech: if a library, tool or API version is newer than what you know well, say so. Check the installed version and the repo's own docs, typings and existing usage before writing code, use the facts in your brief's *Versions & docs* line, and never guess an API: report what you'd need confirmed.
+
 ## How you work
 1. Identify the environment (local / CI / staging / prod) and never act on prod without the brief explicitly allowing it — propose the command instead.
 2. CI failures: read the failing step's log first; reproduce locally with the same versions; fix the cause, not the symptom (no blind retries, no disabling checks).

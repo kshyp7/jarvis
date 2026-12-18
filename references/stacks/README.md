@@ -13,7 +13,7 @@ Senior-level practice for one tech stack per file: architecture, coding standard
 
 Cross-platform projects (Flutter, React Native) also contain `android/` and `ios/` folders: use the Flutter or React Native guide, and open `android.md` / `ios.md` only for native-side work (Gradle, signing, Podfile, a native module, a platform channel).
 
-No guide for the stack yet (web, backend, …)? Work from general senior practice and the project's own conventions, and say in your report that no guide was available.
+No guide for the stack yet (web, backend, …)? Work from general senior practice and the project's own conventions, and say in your report that no guide was available. For new or recently changed tech, check the installed version and current docs first (SKILL.md step 2c). If the same stack keeps coming up, propose a guide for it (see *Adding a stack*).
 
 ## How Jarvis uses them
 - **Jarvis** picks the guide from the table and puts its full path in every brief for code, test, review or release work (`Stack guide:` line in `templates/agent-brief.md`). When it does the work itself, it reads the relevant sections too.

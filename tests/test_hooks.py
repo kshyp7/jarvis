@@ -594,7 +594,7 @@ class PackagingTests(unittest.TestCase):
 
     def test_agent_count_is_the_same_everywhere(self):
         n = len([a for a in os.listdir(os.path.join(ROOT, "agents")) if a.endswith(".md")])
-        words = {8: "Eight", 9: "Nine", 10: "Ten"}
+        words = {7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
         for rel in ("README.md", "SKILL.md", ".claude-plugin/plugin.json", "docs/index.html"):
             with open(os.path.join(ROOT, rel)) as f:
                 text = f.read()
@@ -607,7 +607,7 @@ class PackagingTests(unittest.TestCase):
                 self.assertEqual(int(c), n, f"{rel} claims {c} specialists but there are {n} agents")
             for k, w in words.items():
                 if k != n:
-                    self.assertNotIn(f"{w} specialists", text, rel)
+                    self.assertNotRegex(text, rf"(?i)\b{w} specialists", rel)
 
     def test_agent_descriptions_are_valid_yaml(self):
         # An unquoted ": " inside a description breaks strict YAML parsers.
@@ -651,6 +651,49 @@ class PackagingTests(unittest.TestCase):
             skill = f.read()
         self.assertIn("`jarvis-mobile`", skill)
         self.assertIn("references/stacks/README.md", skill)
+
+    def test_version_is_the_same_everywhere(self):
+        with open(os.path.join(ROOT, ".claude-plugin", "plugin.json")) as f:
+            version = json.load(f)["version"]
+        with open(os.path.join(ROOT, ".claude-plugin", "marketplace.json")) as f:
+            for entry in json.load(f)["plugins"]:
+                self.assertIn(entry.get("version", version), (version,), "marketplace.json version disagrees with plugin.json")
+        with open(os.path.join(ROOT, "docs", "index.html")) as f:
+            badge = re.search(r'class="badge">v<b>([\d.]+)</b>', f.read())
+        self.assertTrue(badge, "website version badge missing")
+        self.assertEqual(badge.group(1), version, "update the version badge in docs/index.html")
+        with open(os.path.join(ROOT, "CHANGELOG.md")) as f:
+            self.assertIn(f"v{version}", f.read())
+
+    def test_every_agent_and_command_is_listed_in_the_docs(self):
+        agents = sorted(a[:-3] for a in os.listdir(os.path.join(ROOT, "agents")) if a.endswith(".md"))
+        commands = sorted(c[:-3] for c in os.listdir(os.path.join(ROOT, "commands")) if c.endswith(".md"))
+        with open(os.path.join(ROOT, "README.md")) as f:
+            readme = f.read()
+        with open(os.path.join(ROOT, "docs", "index.html")) as f:
+            site = f.read()
+        with open(os.path.join(ROOT, "references", "team-roster.md")) as f:
+            roster = f.read()
+        tree = re.search(r"^  agents/ +(.+)$", readme, re.M).group(1)
+        cmd_tree = re.search(r"^  commands/ +(.+)$", readme, re.M).group(1)
+        for a in agents:
+            with self.subTest(agent=a):
+                self.assertIn(a.replace("jarvis-", "-") if a != "jarvis-coder" else a, tree, "README 'Where things live'")
+                self.assertIn(f"'{a}'", site, "website team list")
+                self.assertIn(f"`{a}`", roster, "references/team-roster.md")
+        for c in commands:
+            with self.subTest(command=c):
+                self.assertIn(f":{c}", cmd_tree, "README 'Where things live'")
+                self.assertIn(f"'/jarvis:{c}'", site, "website command list")
+
+    def test_new_tech_rule_is_wired_in(self):
+        with open(os.path.join(ROOT, "SKILL.md")) as f:
+            self.assertIn("New or unfamiliar tech", f.read())
+        with open(os.path.join(ROOT, "templates", "agent-brief.md")) as f:
+            self.assertIn("**Versions & docs:**", f.read())
+        for a in ("jarvis-coder", "jarvis-mobile", "jarvis-devops", "jarvis-qa"):
+            with open(os.path.join(ROOT, "agents", a + ".md")) as f:
+                self.assertIn("never guess an API", f.read(), a)
 
     def test_commands_have_quoted_descriptions(self):
         for name in os.listdir(os.path.join(ROOT, "commands")):

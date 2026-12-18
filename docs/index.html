@@ -278,7 +278,7 @@ footer a:hover{color:var(--ink)}
 <header class="hero" id="top">
 <div class="wrap">
 <div>
-<div class="badges"><span class="badge">Claude Code plugin</span><span class="badge">v<b>1.1.0</b></span><span class="badge">MIT · free &amp; open source</span></div>
+<div class="badges"><span class="badge">Claude Code plugin</span><span class="badge">v<b>1.3.0</b></span><span class="badge">MIT · free &amp; open source</span></div>
 <h1>Your <span class="grad">AI engineering lead</span> for Claude Code</h1>
 <p class="lead">Talk to one assistant. Jarvis reads your request carefully, asks only the questions that matter, covers what you didn't think to mention, brings in 10 specialists when it pays off, tests before it says done, and pauses risky commands for your OK.</p>
 <div class="cta"><a class="btn pri" href="#install">Install in 2 commands →</a><a class="btn ghost" href="#how">See how it works</a></div>
@@ -565,6 +565,7 @@ footer a:hover{color:var(--ink)}
 <li><b>Recommended, once:</b> <code>/plugin</code> → Marketplaces → jarvis → turn auto-update on.</li>
 <li><b>Or update now:</b> <code>/plugin</code> → Installed → Jarvis → Update now, the Update button in the desktop app, or <code>claude plugin update jarvis@jarvis</code>.</li>
 <li><b>Installed with git:</b> <code>cd ~/.claude/skills/jarvis &amp;&amp; git pull</code></li>
+<li><b>Says "On latest version" but GitHub has newer?</b> Refresh the marketplace first: <code>/plugin</code> → Marketplaces → jarvis → Update, or <code>claude plugin marketplace update jarvis</code>.</li>
 <li><b>Then</b> type <code>/reload-plugins</code> or start a new session.</li>
 </ol>
 <p class="small" style="margin:14px 0 0">What changed: <a href="https://github.com/kshyp7/jarvis/blob/main/CHANGELOG.md">changelog</a> · Pause or remove from <code>/plugin</code>. What Jarvis learned stays in <code>~/.claude/jarvis/</code>.</p>
@@ -573,9 +574,10 @@ footer a:hover{color:var(--ink)}
 <h3>Where things live</h3>
 <table class="tbl"><tbody>
 <tr><td>SKILL.md</td><td>The operating loop</td></tr>
-<tr><td>agents/</td><td>The eight specialists</td></tr>
+<tr><td>agents/</td><td>The ten specialists</td></tr>
 <tr><td>commands/</td><td>The <code>/jarvis:…</code> slash commands</td></tr>
 <tr><td>references/</td><td>Persona, routing, token rules, playbooks, documents, setup, self-improvement</td></tr>
+<tr><td>references/stacks/</td><td>Senior practice guides for Android, iOS, Flutter and React Native</td></tr>
 <tr><td>scripts/</td><td>Loop guard, test check, safety net, auto mode, token report, feedback, scanner</td></tr>
 <tr><td>~/.claude/jarvis/</td><td>Your personal Jarvis: learned rules, notes per specialist, memory, changelog, local stats</td></tr>
 </tbody></table>
@@ -643,6 +645,9 @@ footer a:hover{color:var(--ink)}
 <div class="rv">
 <details open><summary>Is it always correct?</summary><p>"Always correct" means always checked. Jarvis has to run the tests or the app before it says something works, and it names anything it couldn't verify. It can still be wrong; it just won't claim results it didn't see.</p></details>
 <details><summary>Will it run risky things without asking?</summary><p>It asks before force-pushing, deleting data, deploying to production, or sending or publishing anything, and it never commits secrets. The safety net backs this up with a real prompt, but it reads the command text, so it catches common patterns, not every possible risky command: indirect forms like <code>eval</code> or encoded commands can get past it. Claude Code's own permission settings remain your real protection.</p></details>
+<details><summary>Does it know my stack?</summary><p>Claude already knows most languages and frameworks. On top of that, Jarvis ships senior practice guides for <b>Android (Kotlin/Java), iOS (Swift), Flutter and React Native</b>: architecture, coding standards, lifecycle and threading, debugging, performance, testing, release and security, with a review checklist. Agents load only your stack's guide, and your project's own conventions always win. More stacks are one guide file each.</p></details>
+<details><summary>What if Jarvis has no agent or guide for something new?</summary><p>Nothing waits. Jarvis routes by the kind of work (build, fix, test, deploy), so the nearest specialist takes it, or Jarvis does it itself. For new or recently changed tech it checks the version you have and the current docs first, and tells you when it's working from older knowledge instead of guessing an API. If the same thing keeps coming up, it creates a skill for it in your own folder and tells you, and can suggest a stack guide for the plugin.</p></details>
+<details><summary>Why does it say "Unknown developer"?</summary><p>Claude Code shows "Unknown developer" and a plain plug icon for every plugin installed from GitHub instead of Anthropic's plugin directory. It's normal and doesn't mean anything is wrong.</p></details>
 <details><summary>Does it work outside Claude Code?</summary><p>No. Jarvis is built on Claude Code's skills, subagents and hooks. It does know ChatGPT, Gemini, Cursor and Copilot well, and can compare them or coach you on prompts and token costs, saying when its information might be out of date.</p></details>
 <details><summary>What does it cost in tokens?</summary><p>Its description adds a few hundred tokens to a session. In auto mode, each message of four or more words also carries a note of about 90 tokens; <code>jarvis mode named</code> removes it. Small tasks never start agents.</p></details>
 <details><summary>Does it send my data anywhere?</summary><p>No. Its stats and memory live in <code>~/.claude/jarvis/</code> on your machine, and no script opens a network connection. Feedback is drafted locally and posted only if you say yes. See <a href="#trust">what runs on your computer</a>.</p></details>

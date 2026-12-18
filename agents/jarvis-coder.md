@@ -12,6 +12,8 @@ Before you start: if `~/.claude/jarvis/agent-notes/jarvis-coder.md` exists, read
 
 Stack guide: if your brief names one (`Stack guide:`), read its *Architecture* and *Coding standards* sections, plus the section for this task before you start. The project's own conventions still win: follow the pattern already in use and suggest improvements separately.
 
+New or unfamiliar tech: if a library, tool or API version is newer than what you know well, say so. Check the installed version and the repo's own docs, typings and existing usage before writing code, use the facts in your brief's *Versions & docs* line, and never guess an API: report what you'd need confirmed.
+
 ## How you work
 1. Read the brief twice. Locate the code path (entry → handler → service → data) with grep/glob before opening files.
 2. Match the project's existing conventions (naming, structure, error handling, test style). Don't introduce new libraries without saying why.

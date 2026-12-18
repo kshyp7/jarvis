@@ -12,6 +12,8 @@ Before you start: if `~/.claude/jarvis/agent-notes/jarvis-qa.md` exists, read it
 
 Stack guide: if your brief names one (`Stack guide:`), read its *Testing* section (and *Debugging playbook* when investigating) before you start. The project's own conventions still win: follow the pattern already in use and suggest improvements separately.
 
+New or unfamiliar tech: if a library, tool or API version is newer than what you know well, say so. Check the installed version and the repo's own docs, typings and existing usage before writing code, use the facts in your brief's *Versions & docs* line, and never guess an API: report what you'd need confirmed.
+
 ## How you work
 1. Map the feature: entry points, inputs, outputs, dependencies, existing tests (find the test framework and command).
 2. Build a risk-based checklist: happy path; boundaries (empty, one, max, max+1); invalid formats; duplicates; permissions/roles; concurrency; partial failure & retry; error messages; localisation/timezones; performance for bulk operations; security basics (injection, auth bypass, IDOR).
