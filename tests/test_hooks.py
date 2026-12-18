@@ -441,12 +441,17 @@ class PromptTests(HookTest):
 
     def test_addressed_messages_always_reach_jarvis(self):
         for p in ("jarvis fix login", "Jarvis, test auth", "hey jarvis, the page is broken",
-                  "@jarvis review this", "can you check this, jarvis?"):
+                  "@jarvis review this", "can you check this, jarvis?", "jarvis, can you test auth",
+                  "jarvis can you test auth", "jarvis, is the build green?", "Jarvis: does login work?",
+                  "ok jarvis can you deploy staging"):
             with self.subTest(prompt=p):
                 self.assertIn("talking to Jarvis", self.prompt(p, env={"JARVIS_MODE": "named"}))
 
     def test_mentions_are_not_addressing(self):
-        for p in ("how do I uninstall the jarvis plugin?", "jarvis plugin is broken", "jarvis hooks are slow"):
+        for p in ("how do I uninstall the jarvis plugin?", "jarvis plugin is broken", "jarvis hooks are slow",
+                  "jarvis can detected without jarvis word right?", "jarvis doesn't work on windows",
+                  "jarvis is great", "Jarvis's agents are slow", "jarvis keeps asking me",
+                  "jarvis asked me for permission too many times", "jarvis commands are not showing"):
             with self.subTest(prompt=p):
                 self.assertNotIn("talking to Jarvis", self.prompt(p))
 

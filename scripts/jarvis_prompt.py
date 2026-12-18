@@ -33,8 +33,20 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 FEEDBACK_AFTER = int(os.environ.get("JARVIS_FEEDBACK_AFTER", "15"))
 
 # "jarvis ..." / "hey jarvis, ..." / "@jarvis ..." at the start, or "..., jarvis" at the end.
+# Not when the message is ABOUT Jarvis: "jarvis plugin is slow", "jarvis's hooks",
+# "jarvis can detect …", "jarvis doesn't work" (Jarvis is the subject, not the listener).
+# "jarvis, can you …" and "jarvis can you …" still count. Messages that don't count still
+# get the auto-mode note when they're project work, so little is lost on an unclear one.
+ABOUT_JARVIS = (
+    r"is|isn't|was|wasn't|are|can|can't|cannot|could|couldn't|does|doesn't|did|didn't|"
+    r"will|won't|would|wouldn't|should|shouldn't|has|hasn't|have|had|works|worked|working|"
+    r"seems|keeps|shows|showed|gets|got|needs|not|detects|detected|asks|asked|blocks|blocked"
+)
 ADDRESSED = re.compile(
-    r"^\s*(?:(?:hey|hi|hello|ok|okay|yo|dear)[\s,]+)?@?jarvis\b(?!\s*(?:plugin|skill|repo|hook)s?\b)"
+    r"^\s*(?:(?:hey|hi|hello|ok|okay|yo|dear)[\s,]+)?@?jarvis\b"
+    r"(?!\s*(?:plugin|skill|repo|hook|agent|command|setting)s?\b)"
+    r"(?!['\u2019]s\b)"
+    rf"(?!\s+(?:{ABOUT_JARVIS})\b(?!\s+(?:you|u|we|please)\b))"
     r"|,\s*jarvis\s*[.!?]*\s*$",
     re.I,
 )
