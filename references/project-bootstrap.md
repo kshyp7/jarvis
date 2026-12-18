@@ -15,13 +15,13 @@ It reports: languages & file counts, frameworks/package managers, test setup, CI
 Only then read the 2–5 most informative files (README, main manifest, CI file, entry point).
 
 ## Step 2 — Decide the team (Jarvis's judgement)
-Always available (global): coder, qa, ba, uiux, devops, reviewer, bde, analyst.
+Always available (global): coder, mobile, qa, ba, uiux, devops, reviewer, estimator, bde, analyst. Stack guides in `references/stacks/` cover Android, iOS, Flutter and React Native.
 Create **project-specific** agents/skills only where a global one would keep re-learning the same thing:
 
 | If the scan shows… | Consider creating |
 |---|---|
 | Distinct stack with strong conventions (e.g. Django + DRF, Rails, Laravel, NestJS, Spring) | skill `<stack>-conventions` (folder layout, patterns, commands) |
-| Mobile app (iOS/Android/Flutter/RN) | agent `<platform>-specialist` |
+| Mobile app (iOS/Android/Flutter/RN) | nothing new by default: `jarvis-mobile` + the stack guide cover it. Record the project's own choices in the brief (state management, architecture, flavors/schemes, test and release commands). Only for unusual needs (e.g. a large native SDK, white-label builds) create a skill `<project>-mobile` that extends the guide |
 | Payments, auth/SSO, multi-tenant, HIPAA/PCI | agent `<domain>-expert` with compliance checklist |
 | Complex build/test/deploy commands | skill `<project>-runbook` (build, test, seed, deploy, envs) |
 | Large test suite or flaky tests | skill `<project>-testing` (how to run subsets, fixtures, known flakes) |

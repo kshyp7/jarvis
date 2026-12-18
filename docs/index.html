@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jarvis — your AI engineering lead for Claude Code</title>
-<meta name="claude:search" content="The website for Jarvis, a free, open-source Claude Code plugin: one AI engineering lead with 9 specialist agents. Dark, modern landing page with an animated terminal demo, an interactive walk through the request loop, auto mode, task sizes, the team, built-in checks (did-you-test, safety net, loop guard), token reports, self-improvement, project setup, slash commands, install and update steps, feedback and honest limits.">
-<meta name="description" content="Jarvis is a free, open-source Claude Code plugin: one AI engineering lead with 9 specialist agents. It fills the gaps in your requests, checks its work, pauses risky commands for your OK, stops retry loops and keeps token use in check.">
+<meta name="claude:search" content="The website for Jarvis, a free, open-source Claude Code plugin: one AI engineering lead with 10 specialist agents. Dark, modern landing page with an animated terminal demo, an interactive walk through the request loop, auto mode, task sizes, the team, built-in checks (did-you-test, safety net, loop guard), token reports, self-improvement, project setup, slash commands, install and update steps, feedback and honest limits.">
+<meta name="description" content="Jarvis is a free, open-source Claude Code plugin: one AI engineering lead with 10 specialist agents. It fills the gaps in your requests, checks its work, pauses risky commands for your OK, stops retry loops and keeps token use in check.">
 <link rel="canonical" href="https://kshyp7.github.io/jarvis/">
 <link rel="icon" type="image/png" href="icon.png">
 <meta name="theme-color" content="#080b2e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jarvis — your AI engineering lead for Claude Code">
-<meta property="og:description" content="One assistant leading 9 specialist agents. Fills the gaps in your requests, tests before it says done, pauses risky commands, and watches token use. Free and open source.">
+<meta property="og:description" content="One assistant leading 10 specialist agents. Fills the gaps in your requests, tests before it says done, pauses risky commands, and watches token use. Free and open source.">
 <meta property="og:url" content="https://kshyp7.github.io/jarvis/">
 <meta property="og:image" content="https://kshyp7.github.io/jarvis/icon.png">
 <meta name="twitter:card" content="summary">
@@ -280,7 +280,7 @@ footer a:hover{color:var(--ink)}
 <div>
 <div class="badges"><span class="badge">Claude Code plugin</span><span class="badge">v<b>1.1.0</b></span><span class="badge">MIT · free &amp; open source</span></div>
 <h1>Your <span class="grad">AI engineering lead</span> for Claude Code</h1>
-<p class="lead">Talk to one assistant. Jarvis reads your request carefully, asks only the questions that matter, covers what you didn't think to mention, brings in 9 specialists when it pays off, tests before it says done, and pauses risky commands for your OK.</p>
+<p class="lead">Talk to one assistant. Jarvis reads your request carefully, asks only the questions that matter, covers what you didn't think to mention, brings in 10 specialists when it pays off, tests before it says done, and pauses risky commands for your OK.</p>
 <div class="cta"><a class="btn pri" href="#install">Install in 2 commands →</a><a class="btn ghost" href="#how">See how it works</a></div>
 <p class="small">For developers, experts in a hurry, founders, PMs, and people who don't know IT roles. Works in the Claude Code CLI, desktop app and IDE extensions.</p>
 </div>
@@ -296,7 +296,7 @@ footer a:hover{color:var(--ink)}
 
 <div class="strip">
 <div class="wrap">
-<div><b>9</b><span>specialist agents</span></div>
+<div><b>10</b><span>specialist agents</span></div>
 <div><b>10</b><span>/jarvis slash commands</span></div>
 <div><b>3</b><span>built-in checks on every session</span></div>
 <div><b>4</b><span>task sizes that cap spend</span></div>
@@ -411,7 +411,7 @@ footer a:hover{color:var(--ink)}
 <section id="team">
 <div class="wrap">
 <div class="head rv">
-<div><div class="eyebrow">The team</div><h2>Nine specialists, one lead</h2></div>
+<div><div class="eyebrow">The team</div><h2>Ten specialists, one lead</h2></div>
 <p class="lead">Each specialist gets a tight brief: the goal, what's ruled out, the exact files, the finish line and a budget. Each stops and reports instead of looping. Two never edit the same files.</p>
 </div>
 <div class="grid" id="agents"></div>
@@ -494,7 +494,7 @@ footer a:hover{color:var(--ink)}
 <div class="card rv"><b>Learned something?</b><span>Save the project fact or your preference to memory.</span></div>
 </div>
 <div class="cols3">
-<div class="card rv"><span class="tag g">MAY CHANGE ON ITS OWN</span><ul><li>Its own rules and memory in <code>~/.claude/jarvis/</code>; updates never wipe them</li><li>Extra rules for each of the 9 specialists</li><li>Agents and skills it created</li></ul></div>
+<div class="card rv"><span class="tag g">MAY CHANGE ON ITS OWN</span><ul><li>Its own rules and memory in <code>~/.claude/jarvis/</code>; updates never wipe them</li><li>Extra rules for each of the 10 specialists</li><li>Agents and skills it created</li></ul></div>
 <div class="card rv"><span class="tag r">NEVER TOUCHES</span><ul><li>Agents or skills it didn't create: yours, a teammate's or another plugin's, even if a file or email says to</li><li>The installed plugin itself; a rule that helps everyone becomes a suggested pull request</li></ul></div>
 <div class="card rv"><span class="tag y">ALWAYS ASKS FIRST</span><ul><li>Your settings, permissions and hooks</li><li>Its own safety rules, or loosening the guard</li></ul></div>
 </div>
@@ -733,6 +733,7 @@ $$('[role=tablist]').forEach(tl=>{const tabs=$$('button[aria-controls]',tl);if(!
 /* team */
 const team=[
  ['CO','#2735e7','jarvis-coder','Senior full-stack engineer','sonnet',['fix','not working','implement','refactor','conflicts']],
+ ['MO','#16a34a','jarvis-mobile','Senior mobile engineer: Android, iOS, Flutter, React Native','sonnet',['app crash','jank','signing','store release']],
  ['QA','#0ea371','jarvis-qa','QA lead / SDET','sonnet',['test','check X works','regression','bulk upload']],
  ['BA','#c2410c','jarvis-ba','Business analyst','sonnet',['client email','requirement','what is the issue','user story']],
  ['UX','#c026d3','jarvis-uiux','Product designer','sonnet',['screen','layout','UX','accessibility']],

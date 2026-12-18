@@ -200,6 +200,17 @@ class VerifyTests(HookTest):
             self.ok("Edit", {"file_path": path})
         self.assertIsNone(self.stop()[1])
 
+    def test_mobile_checks_count(self):
+        for cmd in ("flutter test", "flutter analyze", "./gradlew testDebugUnitTest", "xcodebuild test -scheme App",
+                    "fastlane scan", "detox test -c ios.sim.debug", "maestro test flows/", "swiftlint", "./gradlew detekt"):
+            with self.subTest(command=cmd):
+                self.ok("Edit", {"file_path": "/p/lib/main.dart"})
+                self.ok("Bash", {"command": cmd})
+                self.assertIsNone(self.stop()[1])
+        self.ok("Edit", {"file_path": "/p/App/LoginView.swift"})
+        self.ok("Bash", {"command": "fastlane beta"})  # an upload, not a check
+        self.assertEqual(self.stop()[1]["decision"], "block")
+
     def test_non_test_commands_do_not_count(self):
         self.ok("Edit", {"file_path": "/p/a.rb"})
         self.ok("Bash", {"command": "ls -la && cat a.rb"})
@@ -607,6 +618,39 @@ class PackagingTests(unittest.TestCase):
             if ": " in desc or desc.startswith(("'", '"', "[", "{")):
                 self.assertTrue(desc.startswith('"') and desc.endswith('"'), f"{name}: quote the description")
                 json.loads(desc)
+
+    GUIDE_SECTIONS = ["## Detect & check first", "## Architecture", "## Coding standards", "## Concurrency & lifecycle",
+                      "## State, data & networking", "## Debugging playbook", "## Performance", "## Testing",
+                      "## Build, release & store", "## Security", "## Review checklist", "## Commands"]
+
+    def test_stack_guides_have_every_section_and_stay_small(self):
+        folder = os.path.join(ROOT, "references", "stacks")
+        with open(os.path.join(folder, "README.md")) as f:
+            index = f.read()
+        guides = sorted(g for g in os.listdir(folder) if g.endswith(".md") and g != "README.md")
+        self.assertTrue({"android.md", "ios.md", "flutter.md", "react-native.md"} <= set(guides))
+        for g in guides:
+            with self.subTest(guide=g):
+                with open(os.path.join(folder, g)) as f:
+                    text = f.read()
+                heads = [l.strip() for l in text.splitlines() if l.startswith("## ")]
+                self.assertEqual(heads, self.GUIDE_SECTIONS, "same sections, same order, in every guide")
+                self.assertIn("override this guide", text, "project conventions must win")
+                self.assertLessEqual(len(text.splitlines()), 260, "guides are loaded into context: keep them short")
+                checklist = text.split("## Review checklist")[1].split("## Commands")[0]
+                self.assertGreaterEqual(checklist.count("- [ ]"), 10)
+                self.assertIn(f"`{g}`", index, "list the guide in references/stacks/README.md")
+
+    def test_coding_agents_read_the_stack_guide(self):
+        for a in ("jarvis-coder", "jarvis-mobile", "jarvis-qa", "jarvis-reviewer", "jarvis-devops", "jarvis-estimator"):
+            with open(os.path.join(ROOT, "agents", a + ".md")) as f:
+                self.assertIn("Stack guide", f.read(), a)
+        with open(os.path.join(ROOT, "templates", "agent-brief.md")) as f:
+            self.assertIn("**Stack guide:**", f.read())
+        with open(os.path.join(ROOT, "SKILL.md")) as f:
+            skill = f.read()
+        self.assertIn("`jarvis-mobile`", skill)
+        self.assertIn("references/stacks/README.md", skill)
 
     def test_commands_have_quoted_descriptions(self):
         for name in os.listdir(os.path.join(ROOT, "commands")):

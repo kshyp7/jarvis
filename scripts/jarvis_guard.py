@@ -51,7 +51,8 @@ CODE_FILE = re.compile(
 VERIFY_CMD = re.compile(
     r"\b(test|tests|pytest|unittest|tox|nox|jest|vitest|mocha|karma|cypress|playwright|rspec|minitest|phpunit|pest|"
     r"build|lint|eslint|ruff|flake8|pylint|mypy|pyright|tsc|typecheck|type-check|check|clippy|vet|"
-    r"xcodebuild|gradlew?|mvnw?|make|cmake|ctest|bazel|py_compile|compileall|analyze|dotnet)\b"
+    r"xcodebuild|gradlew?|mvnw?|make|cmake|ctest|bazel|py_compile|compileall|analyze|dotnet|"
+    r"detox|maestro|swiftlint|ktlint|detekt|xcrun\s+xctest)\b|\bfastlane\s+(?:scan|test|tests)\b"
     r"|\bnode\s+--check\b|\bphp\s+-l\b|\bbash\s+-n\b", re.I)
 PRUNE_AFTER = 3 * 24 * 3600
 TOKEN_STEP = int(os.environ.get("JARVIS_TOKEN_STEP", "500000"))

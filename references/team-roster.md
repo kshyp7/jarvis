@@ -7,6 +7,7 @@ Jarvis is the lead. The 8 core specialists come with the Jarvis plugin (they may
 | Agent | Seat | Use when | Don't use when |
 |---|---|---|---|
 | `jarvis-coder` | Senior full-stack engineer | Implement, fix bugs, refactor, resolve merge conflicts, write migrations | Pure question you can answer; one-line change |
+| `jarvis-mobile` | Senior mobile engineer | Android, iOS, Flutter, React Native: features, crashes, performance, native modules, signing and store releases (uses the stack guide) | Backend or web-only work |
 | `jarvis-qa` | QA lead / SDET | Test a module, verify "X works", write test cases & automation, regression, edge cases, bulk/load checks | You just need to run the existing test command once |
 | `jarvis-ba` | Business analyst | Client emails, vague requirements, user stories, acceptance criteria, gap analysis, "what is the issue" | Requirements are already crisp |
 | `jarvis-uiux` | Product designer | Screen/flow review, accessibility, UX copy, design-to-code fidelity | Backend-only work |
@@ -16,7 +17,9 @@ Jarvis is the lead. The 8 core specialists come with the Jarvis plugin (they may
 | `jarvis-bde` | BDE / pre-sales | Proposals, SOW, pricing options, client follow-ups, pitch (hours come from `jarvis-estimator`) | Internal tech work |
 | `jarvis-analyst` | Data / systems analyst | Logs, metrics, DB queries, root cause across services, reports | Single obvious stack trace |
 
-Project-specific agents (created by `jarvis init` only when warranted), e.g. `ios-specialist`, `payments-expert`, `django-backend`, `react-native-dev`, `ml-pipeline`, `seo-content`.
+Every coding agent reads the project's stack guide from `references/stacks/` when its brief names one.
+
+Project-specific agents (created by `jarvis init` only when warranted), e.g. `payments-expert`, `django-backend`, `react-native-dev`, `ml-pipeline`, `seo-content`.
 
 ## Routing algorithm
 1. Size the task (SKILL.md step 2). XS/S → Jarvis does it alone.

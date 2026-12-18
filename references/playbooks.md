@@ -45,6 +45,16 @@ Measure first (profiler, query log, network tab, APM). Fix the top offender only
 ## Estimation
 Use `jarvis-estimator` (or `/jarvis:estimate`). Always two columns, **Man hours** (no AI) and **Claude Code hours** (same developer with Claude Code; still human hours: prompting, reviewing, testing). Read the codebase first so existing work isn't re-counted. Tasks ≤ 1 day, likely + range. Add 10–20% buffer **once**, on the total, unless the team's history says otherwise. Waits (client, app store) are calendar time, not hours.
 
+## Mobile release (Android / iOS / Flutter / React Native)
+Use `jarvis-mobile` with the stack guide's *Build, release & store* section. Never upload, submit or change signing without an explicit yes.
+1. **Scope:** which platforms, which track (Play internal/closed/production, TestFlight internal/external, App Store), new version or build only, OTA possible (React Native with EAS Update: JS/assets only)?
+2. **Version:** bump version name and build number the way the project does it (pubspec, Gradle, Xcode, app.config); build numbers must always increase.
+3. **Checks:** lint/analyze, unit and UI tests, a release build (not debug) for each platform, and a smoke test on a real device or emulator/simulator: login, the changed flow, a deep link or push if touched.
+4. **Store needs:** release notes, screenshots if UI changed, privacy (Data safety form / privacy manifest) if data collection changed, new permissions explained.
+5. **Symbols:** upload R8 mapping, dSYMs, Flutter `--split-debug-info` symbols or JS source maps so crashes are readable.
+6. **Roll out:** staged rollout / phased release; watch crash-free rate and ANRs for the first day; know how to halt the rollout.
+7. **Report:** versions shipped, tracks, what was tested and on which devices, what's left for the user (submit for review, approve rollout).
+
 ## Code review
 Correctness → security → data integrity → performance → readability. Each finding: file:line, issue, why it matters, suggested fix. Separate "must fix" from "nice to have".
 
